@@ -1,0 +1,165 @@
+{
+  "routes": {
+    "🤖 AI 服务": [
+      "gemini.google.com",
+      "aistudio.google.com",
+      "generativelanguage.googleapis.com",
+      "antigravity-unleash.goog",
+      "daily-cloudcode-pa.googleapis.com",
+      "aicode.googleapis.com",
+      "cloudcode-pa.googleapis.com",
+      "notebooklm.google",
+      "notebooklm.google.com",
+      "muse.ai",
+      "www.muse.ai",
+      "antigravity.google",
+      "chatgpt.com",
+      "api.statsig.com",
+      "api.openai.com",
+      "api.anthropic.com",
+      "claude.ai",
+      "grok.com",
+      "api.githubcopilot.com",
+      "cursor.com",
+      "openrouter.ai",
+      "perplexity.ai"
+    ],
+    "🎬 流媒体": [
+      "video.google.com",
+      "wide-youtube.l.google.com",
+      "youtube-ui.l.google.com",
+      "youtube.googleapis.com",
+      "youtubeembeddedplayer.googleapis.com",
+      "youtubei.googleapis.com",
+      "rr1.googlevideo.com",
+      "www.youtube.com",
+      "i.ytimg.com",
+      "translate.googleapis.com",
+      "translate-pa.googleapis.com"
+    ],
+    "🚀 节点选择": [
+      "www.google.com",
+      "maps.google.com",
+      "drive.google.com",
+      "photos.google.com",
+      "play.google.com",
+      "www.gstatic.com",
+      "lh3.googleusercontent.com",
+      "mail.google.com",
+      "accounts.google.com",
+      "oauth2.googleapis.com"
+    ],
+    "📧 邮件服务": [
+      "imap.gmail.com",
+      "pop.gmail.com",
+      "smtp.gmail.com"
+    ],
+    "🛑 广告拦截": [
+      "ad.doubleclick.net",
+      "ads.youtube.com",
+      "pagead2.googlesyndication.com",
+      "addata.jd.com",
+      "ads-img-al.xhscdn.com",
+      "gvideo.qpic.cn",
+      "182.254.116.116"
+    ],
+    "🔒 国内服务": [
+      "www.taobao.com",
+      "www.douyin.com",
+      "www.bilibili.com",
+      "www.jd.com",
+      "dns.weixin.qq.com",
+      "res.wx.qq.com",
+      "www.deepseek.com",
+      "www.doubao.com"
+    ],
+    "🍎 苹果推送": [
+      "api.push.apple.com"
+    ],
+    "🍏 苹果服务": [
+      "www.icloud.com"
+    ],
+    "🐱 代码托管": [
+      "github.com"
+    ],
+    "💬 社交平台": [
+      "t.me"
+    ],
+    "🧱 DNS 防泄露": [
+      "119.29.29.98"
+    ],
+    "Ⓜ️ 微软服务": [
+      "login.partner.microsoftonline.cn",
+      "outlook.office365.cn",
+      "portal.azure.cn",
+      "login.chinacloudapi.cn"
+    ],
+    "🐟 漏网之鱼": [
+      "unmatched.example.invalid"
+    ]
+  },
+  "guard": [
+    "chatgpt.com",
+    "api.openai.com",
+    "api.statsig.com",
+    "api.anthropic.com",
+    "claude.ai",
+    "muse.ai",
+    "gemini.google.com",
+    "generativelanguage.googleapis.com",
+    "antigravity.google",
+    "aicode.googleapis.com",
+    "daily-cloudcode-pa.googleapis.com",
+    "api.githubcopilot.com",
+    "apple.com",
+    "api.push.apple.com",
+    "push.apple.com",
+    "www.icloud.com",
+    "res.wx.qq.com",
+    "dns.weixin.qq.com",
+    "qpic.cn",
+    "qlogo.cn",
+    "p3-tt.byteimg.com",
+    "www.alipay.com",
+    "www.taobao.com",
+    "www.jd.com",
+    "www.12306.cn",
+    "www.douyin.com",
+    "www.bilibili.com",
+    "www.youtube.com",
+    "i.ytimg.com",
+    "aistudio.google.com",
+    "antigravity-unleash.goog",
+    "cloudcode-pa.googleapis.com",
+    "notebooklm.google",
+    "notebooklm.google.com",
+    "googlevideo.com",
+    "video.google.com",
+    "wide-youtube.l.google.com",
+    "youtube-ui.l.google.com",
+    "youtube.googleapis.com",
+    "youtubeembeddedplayer.googleapis.com",
+    "youtubei.googleapis.com",
+    "portal.azure.cn",
+    "login.partner.microsoftonline.cn",
+    "outlook.office365.cn",
+    "login.chinacloudapi.cn"
+  ],
+  "nodes": {
+    "美国 1X": "美国",
+    "美国 1x": "美国",
+    "美国 1.0x": "美国",
+    "美国 0.1x": "",
+    "美国 11x": "",
+    "美国 01": "",
+    "澳大利亚 AUS 1X": "其他",
+    "香港 0.5x": "香港",
+    "美国 住宅 5X": "家宽",
+    "美国 家宽 5x": "家宽",
+    "新加坡 星链 5X": "家宽",
+    "新加坡 游戏 1X": "游戏",
+    "香港 15X": "",
+    "东京 JP 1X": "日本",
+    "新加坡 SG 1X": "新加坡"
+  }
+}

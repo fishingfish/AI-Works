@@ -1,0 +1,92 @@
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
+import check
+import check_upstreams as audit
+import propose
+
+
+class Validation(unittest.TestCase):
+    def setUp(self):
+        self.conf = check.CONF.read_text()
+        self.src = json.loads(check.SOURCES.read_text())
+
+    def test_structure(self):
+        check.check()
+
+    def test_bad_configs(self):
+        for a,b in [('🚀 节点选择 = select,PROXY','🚀 节点选择 = select,🎬 流媒体'),
+                    ('Google.list,🚀 节点选择','Google.list,🔍 谷歌服务'),
+                    ('policy-select-name=🇺🇸 美国-洛杉矶 02丨1X US','policy-select-name=missing'),
+                    ('[Host]','[MITM]'), ('FINAL,🐟 漏网之鱼','FINAL,DIRECT'),
+                    ('/main/Custom.list','/main/Gone.list')]:
+            with self.subTest(a=a), self.assertRaises(ValueError):
+                check.check(config=self.conf.replace(a,b))
+
+    def test_record_types(self):
+        m=check.Matcher(['.example.com','host.example.org'], True)
+        self.assertTrue(m.hit('sub.example.com',None))
+        self.assertFalse(m.hit('badexample.com',None))
+        self.assertFalse(m.hit('sub.host.example.org',None))
+
+    def test_source_safety(self):
+        audit.validate_sources(self.src)
+        for update in [dict(pin='master'),dict(awa='other/other'),dict(paths=['../../passwd'])]:
+            with self.assertRaises(ValueError):
+                audit.validate_sources(dict(self.src,**update))
+
+    def test_review(self):
+        with tempfile.TemporaryDirectory() as folder:
+            data=b''.join(f'DOMAIN,ad{i}.example.com\n'.encode() for i in range(20))
+            path=Path(folder)
+            (path/Path(audit.FILTER).name).write_bytes(data)
+            rev='a'*40
+            self.assertIsNone(audit.review_update(self.src,b'# comments\n'+data,rev,path))
+            for bad in [b'',b'<html>',b'DOMAIN,other.net']:
+                with self.assertRaises(ValueError):
+                    audit.review_update(self.src,bad,rev,path)
+            with patch.object(audit,'check') as guard:
+                _,new,delta=audit.review_update(self.src,data+b'DOMAIN,new.example.com\n',rev,path)
+                self.assertEqual(new['pin'],rev)
+                self.assertEqual(len(delta['added']),1)
+                guard.assert_called_once()
+
+    def test_proposal_gate(self):
+        base='b'*40
+        rev='c'*40
+        changed='Shadowrocket_fish.conf\nmaintenance/sources.json'
+        for scenario, replies in [
+            ('moved',[base,changed,'d'*40]),
+            ('pending',[base,changed,base,'[{"headRefName":"update/awavenue-old"}]']),
+            ('exists',[base,changed,base,'[]','exists']),
+            ('success',[base,changed,base,'[]','','','','','url'])]:
+            with self.subTest(scenario=scenario), patch.dict(os.environ,GITHUB_REPOSITORY=audit.REPO,
+                    GITHUB_REF='refs/heads/main'),patch.object(propose,'command',side_effect=replies) as cmd:
+                propose.propose(base,rev)
+                pushed=[call.args for call in cmd.call_args_list if call.args[:2]==('git','push')]
+                self.assertEqual(len(pushed),int(scenario=='success'))
+                if pushed:
+                    self.assertEqual(pushed[0][-1],'HEAD:refs/heads/update/awavenue-'+rev[:12])
+                    self.assertIn('--draft',cmd.call_args.args)
+
+    @unittest.skipUnless(os.getenv('RULE_CACHE'),'set RULE_CACHE for offline integration')
+    def test_real_rules_and_recovery(self):
+        cache=Path(os.environ['RULE_CACHE'])
+        check.check(cache)
+        data=(cache/Path(audit.FILTER).name).read_bytes()
+        for rule in ['DOMAIN,api.statsig.com','IP-CIDR,17.1.2.3/32,no-resolve','DOMAIN,evil.example,PROXY']:
+            with self.subTest(rule=rule),self.assertRaises(ValueError):
+                audit.review_update(self.src,data+b'\n'+rule.encode(), 'a'*40, cache)
+        audit.review_update(self.src,data+b'\nDOMAIN,new-ad.example\n','a'*40,cache)
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest=audit.snapshot(self.src,cache,'b'*40,'c'*40,Path(tmp))
+            locked=(Path(tmp)/'restore.conf').read_text()
+            self.assertEqual(len(manifest),51)
+            self.assertNotIn('update-url',locked)
+            self.assertTrue(all(v['fixed'] in locked for v in manifest.values()))
