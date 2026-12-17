@@ -37,9 +37,15 @@ def propose(base, revision):
                   '--title','Review Only.Ads '+revision[:12], '--body-file','audit/report.md'))
 
 
+def guarded_proposal(base, pin):
+    try:
+        propose(base, pin)
+    except subprocess.CalledProcessError as error:
+        if error.cmd[0] != 'gh' and error.cmd[:2] != ('git', 'push'):
+            raise
+        print('::warning::Automatic proposal unavailable. See audit report and check branch/PR permissions.')
+
+
 if __name__ == '__main__':
     data = json.loads(Path('audit/candidate.json').read_text())
-    try:
-        propose(os.environ['GITHUB_SHA'], data['pin'])
-    except subprocess.CalledProcessError:
-        print('::warning::Automatic proposal unavailable. See audit report and check branch/PR permissions.')
+    guarded_proposal(os.environ['GITHUB_SHA'], data['pin'])

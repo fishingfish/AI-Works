@@ -90,3 +90,37 @@ class Validation(unittest.TestCase):
             self.assertEqual(len(manifest),51)
             self.assertNotIn('update-url',locked)
             self.assertTrue(all(v['fixed'] in locked for v in manifest.values()))
+
+    def test_permissions(self):
+        import subprocess
+        with patch('builtins.print'), patch.object(propose, 'propose', side_effect=subprocess.CalledProcessError(1,['gh','pr','create'])):
+            propose.guarded_proposal('b'*40, 'c'*40)
+        with patch.dict(os.environ,GITHUB_REPOSITORY=audit.REPO,GITHUB_REF='refs/heads/update/fake'):
+            with self.assertRaises(ValueError):
+                propose.propose('b'*40, 'c'*40)
+
+    @unittest.skipUnless(os.getenv('RULE_CACHE'),'requires cached lists')
+    def test_weekly_dry_run(self):
+        from argparse import Namespace
+        cache=Path(os.environ['RULE_CACHE'])
+        with tempfile.TemporaryDirectory() as tmp:
+            out=Path(tmp)
+            args=Namespace(output=out,previous=None,commit='b'*40,cache=None,
+                           monitor=True,stage=False,integration=False,trial=[])
+            src=self.src
+            def revision(repo, branch):
+                return {audit.LITE:src['baseline_lite'],audit.ORIGINAL:src['original_review_base'],
+                        audit.AWA:src['pin']}[repo]
+            def contents(url):
+                return (cache/Path(url).name).read_bytes()
+            with patch.object(audit,'head',revision),patch.object(audit,'download',contents):
+                audit.run(args)
+            self.assertTrue((out/'state.json').exists())
+            self.assertFalse((out/'candidate.json').exists())
+            self.assertEqual(check.CONF.read_text(),self.conf)
+            def broken(url):
+                return b'<html>error</html>' if url.endswith('/YouTube.list') else contents(url)
+            with patch.object(audit,'head',revision),patch.object(audit,'download',broken):
+                with self.assertRaises(ValueError):
+                    audit.run(args)
+            self.assertFalse((out/'candidate.json').exists())

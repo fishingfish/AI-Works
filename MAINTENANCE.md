@@ -10,6 +10,7 @@ python3 scripts/check_upstreams.py --integration --commit "$(git rev-parse HEAD)
 ```
 
 Actions 的 Validate and prepare preview 也会生成 verified-config 工件。在测试分支的运行中取 preview.conf，导入为单独本地配置。不要直接导入分支主文件，它保留正式 update-url。preview 和 restore 使用固定版本、无更新入口。保留旧配置，首页全局路由选择“配置”，检查 51 份资源加载、广告组 REJECT、节点选择新加坡、AI 美国及实际首选名。测试后切回正式版。
+同一工件的 A-baseline.conf 为 7debebc 基线，B-only-ads.conf 仅在 A 上增加秋风，供本次 A/B 验收；preview.conf 为完整候选，restore.conf 是该提交的固定引用快照。A/B 固定本次评审时的 blackmatrix7 版本，不代表未来发布前的最新旧版。不要同时启用多份配置。
 
 - 离线用 --cache 指向 43 份已验证的外部文件目录，按文件名存放，同时传 --lite-sha 指明对应 blackmatrix7 完整提交。自有 8 份从工作树读取。真实节点只在本机使用 python3 scripts/check.py --nodes /私有目录/节点名.txt 复核，不上传。无可用默认节点或多地区误判时暂停发布。
 - --trial 参数每次仅在 preview 启用列出的一个注释主机，可以重复。先单测 dm.wo.com.cn，再按实际业务分别测试 login.partner.microsoftonline.cn、outlook.office365.cn、portal.azure.cn、login.chinacloudapi.cn。未验证时不修改正式规则。不要把 .cn、GEOIP,CN 或整个国内网段提前。

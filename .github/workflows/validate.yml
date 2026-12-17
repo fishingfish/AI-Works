@@ -19,6 +19,7 @@ jobs:
       - run: |
           python3 scripts/check.py
           python3 scripts/check_upstreams.py --integration --commit "$(git rev-parse HEAD)"
+          python3 scripts/rollout.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: verified-config

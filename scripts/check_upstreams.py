@@ -58,6 +58,8 @@ def validate_sources(src):
             (REPO, LITE, AWA, ORIGINAL, FILTER), 'unexpected origin')
     sha(src['pin'])
     sha(src['original_review_base'])
+    expected = {Path(p).name for p in src['paths'] if '/' in p} | {Path(FILTER).name}
+    require(set(src['baseline']) == expected, 'missing baseline digests')
     for path in src['paths']:
         require(re.fullmatch(r'(rule/Shadowrocket/[A-Za-z0-9_-]+/)?[A-Za-z0-9_-]+\.list',path), path)
     require(len({Path(p).name for p in src['paths']}) == 50, 'source paths')
@@ -146,7 +148,8 @@ def run(args):
                 report.append(f"- {key}: baseline {base['lines']}, previous {prev['lines']}, now {item['lines']} ({item['sha256'][:12]})")
                 if abs(item['lines'] - base['lines']) > base['lines'] * .2:
                     warn.append(key)
-        report += [f'blackmatrix7 {lite}', f'Original review due: {monthly or upstream != src["original_review_base"]}',
+        report += [f'blackmatrix7 {lite}',
+                   f'https://github.com/{LITE}/compare/{src["baseline_lite"]}...{lite}', f'Original review due: {monthly or upstream != src["original_review_base"]}',
                    f'https://github.com/{ORIGINAL}/compare/{src["original_review_base"]}...{upstream}']
         if warn:
             (out/'report.md').write_text('\n'.join(report))
@@ -159,6 +162,7 @@ def run(args):
             report.append(f'AWA checked {latest}, adopted {src["pin"]}')
             if candidate:
                 text, updated, delta = candidate
+                report.append('Impacts the shared ad group. Check AI, payment, push and media before approval. Roll back to ' + src['pin'])
                 report.append(f'AWA candidate +{len(delta["added"])} -{len(delta["removed"])}. Device verification pending.')
                 report.append(f'https://github.com/{AWA}/compare/{src["pin"]}...{latest}')
                 if args.stage:
