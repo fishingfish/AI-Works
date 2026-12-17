@@ -11,6 +11,7 @@ import time
 import urllib.request
 from pathlib import Path
 
+from render import TEMPLATE, render
 from check import CONF, RAW, ROOT, SELF, SOURCES, check, lines, require, urls
 
 LITE = 'blackmatrix7/ios_rule_script'
@@ -97,7 +98,7 @@ def snapshot(src, cache, own, lite, out):
         data = ((ROOT if local else cache) / name).read_bytes()
         manifest[name] = dict(summary(data), url=url, fixed=fixed)
         locked = locked.replace(url, fixed)
-    require(len(manifest) == 51 and '/master/' not in locked and '/refs/heads/' not in locked, 'snapshot')
+    require(len(manifest) == len(urls(src)) and '/master/' not in locked and '/refs/heads/' not in locked, 'snapshot')
     save(out/'manifest.json', {'commit':own, 'lite':lite, 'awa':src['pin'], 'files':manifest})
     (out/'restore.conf').write_text(locked)
     return manifest
@@ -166,6 +167,9 @@ def run(args):
                 report.append(f'AWA candidate +{len(delta["added"])} -{len(delta["removed"])}. Device verification pending.')
                 report.append(f'https://github.com/{AWA}/compare/{src["pin"]}...{latest}')
                 if args.stage:
+                    template = TEMPLATE.read_text().replace(src['pin'], latest)
+                    require(render(template) == text, 'template mismatch')
+                    TEMPLATE.write_text(template)
                     CONF.write_text(text)
                     save(SOURCES, updated)
                 save(out/'candidate.json', dict(pin=latest, **delta))
@@ -174,11 +178,11 @@ def run(args):
         (out/'report.md').write_text('\n\n'.join(report)+'\n')
         save(out/'state.json', {'checked':str(now),'upstream':upstream,'files':files})
         if not args.monitor:
-            preview = (out/'restore.conf').read_text()
-            for key in args.trial:
-                prefix = '# DOMAIN,' + key + ','
-                require(prefix in preview, 'unknown trial host')
-                preview = preview.replace(prefix, prefix[2:])
+            preview = render(TEMPLATE.read_text(), preview=True, trials=args.trial)
+            for record in files.values():
+                preview = preview.replace(record['url'], record['fixed'])
+            if not args.trial:
+                require(preview == (out/'restore.conf').read_text(), 'preview drift')
             (out/'preview.conf').write_text(preview)
         print('\n'.join(report))
 

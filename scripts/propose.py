@@ -18,7 +18,7 @@ def propose(base, revision):
             os.environ.get('GITHUB_REF') == 'refs/heads/main', 'untrusted context')
     require(command('git','rev-parse','HEAD') == base, 'wrong checkout')
     changed = set(command('git','diff','--name-only').splitlines())
-    require(changed == {'Shadowrocket_fish.conf','maintenance/sources.json'}, 'unexpected changed paths')
+    require(changed == {'Shadowrocket_fish.conf','maintenance/Shadowrocket_fish.conf.in','maintenance/sources.json'}, 'unexpected changed paths')
     if command('git','ls-remote','origin','refs/heads/main').split()[0] != base:
         print('main moved, rerun review')
         return

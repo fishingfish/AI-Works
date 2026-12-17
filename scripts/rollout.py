@@ -2,6 +2,7 @@
 import argparse
 from pathlib import Path
 
+from render import render
 from check import CONF, RAW, SELF, require
 from check_upstreams import FILTER, LITE, REPO, download, sha
 
@@ -10,14 +11,13 @@ LITE_BASE = '0b6897dc17e0c513d25449c935a9694818e32f0c'
 
 
 def prepare(original, locked, out):
-    before = '\n'.join(line for line in original.splitlines()
-                       if not line.startswith('update-url')) + '\n'
+    before = render(original, preview=True, custom=False)
     before = before.replace(SELF, RAW+REPO+'/'+BASE+'/').replace(
         RAW+LITE+'/master/', RAW+LITE+'/'+LITE_BASE+'/')
     awa, = [line for line in locked.splitlines() if FILTER in line]
     marker, = [line for line in before.splitlines() if 'AdvertisingLite_Domain.list' in line]
     plus = before.replace(marker, marker+'\n'+awa)
-    for name, text, count in [('A-baseline',before,50), ('B-only-ads',plus,51)]:
+    for name, text, count in [('A-baseline',before,49), ('B-only-ads',plus,50)]:
         require('update-url' not in text and '/main/' not in text and '/master/' not in text, name)
         require(text.count(RAW)==count, name)
         (out/(name+'.conf')).write_text(text)

@@ -1,5 +1,11 @@
 # 维护、手机验收与恢复
 
+## 单一维护源
+
+只编辑 maintenance/Shadowrocket_fish.conf.in。保留模板中的说明、试验项和空自定义占位。运行 python3 scripts/render.py 重新生成 Shadowrocket_fish.conf，随模板一起提交；python3 scripts/render.py --check 可查漂移。空 Custom.list 不生成分组及下载引用，有有效规则时重新生成即可恢复。只在通配项也指向系统 DNS 时省略重复反向记录。保留 DoH 地址中的 #proxy。
+
+分支根目录 preview.conf 是本轮 iOS 测试的静态快照，使用 652eac8 的自有列表，无正式更新地址。以后测试新版本应取对应 CI 工件，不能把旧预览当最新版本。合并前移除分支预览文件与 README 临时链接。
+
 ## 验证与预览
 
 仓库根目录运行，Python 3.11+，脚本只用标准库。先提交到独立测试分支，再用与当前工作树一致的已推送提交 SHA 生成预览。不要将本地未提交内容当成远端版本。
@@ -9,12 +15,12 @@ python3 scripts/check.py
 python3 scripts/check_upstreams.py --integration --commit "$(git rev-parse HEAD)"
 ```
 
-Actions 的 Validate and prepare preview 也会生成 verified-config 工件。在测试分支的运行中取 preview.conf，导入为单独本地配置。不要直接导入分支主文件，它保留正式 update-url。preview 和 restore 使用固定版本、无更新入口。保留旧配置，首页全局路由选择“配置”，检查 51 份资源加载、广告组 REJECT、节点选择新加坡、AI 美国及实际首选名。测试后切回正式版。
-同一工件的 A-baseline.conf 为 7debebc 基线，B-only-ads.conf 仅在 A 上增加秋风，供本次 A/B 验收；preview.conf 为完整候选，restore.conf 是该提交的固定引用快照。A/B 固定本次评审时的 blackmatrix7 版本，不代表未来发布前的最新旧版。不要同时启用多份配置。
+Actions 的 Validate and prepare preview 也会生成 verified-config 工件。在测试分支的运行中取 preview.conf，导入为单独本地配置。不要直接导入分支主文件，它保留正式 update-url。preview 和 restore 使用固定版本、无更新入口。保留旧配置，首页全局路由选择“配置”，检查 50 份资源（Custom 有效时 51 份）加载、广告组 REJECT、节点选择新加坡、AI 美国及实际首选名。测试后切回正式版。
+同一工件的 A-baseline.conf 为去除冗余项后的 7debebc 基线，B-only-ads.conf 仅在 A 上增加秋风，供本次 A/B 验收；preview.conf 为完整候选，restore.conf 是该提交的固定引用快照。A/B 固定本次评审时的 blackmatrix7 版本，不代表未来发布前的最新旧版。不要同时启用多份配置。
 
 - 离线用 --cache 指向 43 份已验证的外部文件目录，按文件名存放，同时传 --lite-sha 指明对应 blackmatrix7 完整提交。自有 8 份从工作树读取。真实节点只在本机使用 python3 scripts/check.py --nodes /私有目录/节点名.txt 复核，不上传。无可用默认节点或多地区误判时暂停发布。
 - --trial 参数每次仅在 preview 启用列出的一个注释主机，可以重复。先单测 dm.wo.com.cn，再按实际业务分别测试 login.partner.microsoftonline.cn、outlook.office365.cn、portal.azure.cn、login.chinacloudapi.cn。未验证时不修改正式规则。不要把 .cn、GEOIP,CN 或整个国内网段提前。
-- 黑白名单先复现两轮。只在主配置的放行区写精确主机和原策略组。182.254.116.116/32 为秋风拒绝与国内 /24 的已知重叠，不直接放行整段。观察 gvideo.qpic.cn、淘宝小程序、京东图片、微信、推送和支付页。原微信 DNS 例外保留，119.29.29.98/31 仍拒绝。禁用同源模块。
+- 黑白名单先复现两轮。只在维护模板的放行区写精确主机和原策略组。182.254.116.116/32 为秋风拒绝与国内 /24 的已知重叠，不直接放行整段。观察 gvideo.qpic.cn、淘宝小程序、京东图片、微信、推送和支付页。原微信 DNS 例外保留，119.29.29.98/31 仍拒绝。禁用同源模块。
 - 静态匹配覆盖域名和已知目的 IP。未模拟 UA、端口、URL 正则、GeoIP/ASN、解析器与内置隧道。Google 登录和 AI 跨地区异常先临时同节点复测。检查 Code Assist 状态和 Gemini、Muse、Antigravity 登录、文件、长对话。单独切流媒体组，对照页面、播放接口与视频分片。国内下载和字节共享主机按日志逐项处理。
 
 ## 发布门槛
@@ -30,6 +36,6 @@ Actions 的 Validate and prepare preview 也会生成 verified-config 工件。�
 
 ## 版本和回退
 
-update/* 分支测试。核对已有标签，建议首次通过后用 v2.0.0，补丁升级末位，新增兼容功能升级次位，破坏性修改升级主位。发布前把主文件版本和记录改成正式号，复查更新地址、8 份个人列表指向 main，无临时 URL。只有用户确认后才合并。main 合并即可能生效，标签不能拦截发布。
+update/* 分支测试。核对已有标签，建议首次通过后用 v2.0.0，补丁升级末位，新增兼容功能升级次位，破坏性修改升级主位。发布前把主文件版本和记录改成正式号，复查更新地址、已启用的个人列表指向 main，无临时 URL。只有用户确认后才合并。main 合并即可能生效，标签不能拦截发布。
 
 在实际合并提交建立不可移动标签。归档该 SHA 生成的 manifest.json、restore.conf、验收结果和上一个恢复点。工件有保留期限，发布时另外保存，第三方原文只作私人备份。恢复配置依赖固定远程版本，提前加载确认，不能保证无网首次导入。出现问题先切换已验证旧配置并还原策略。动态上游故障时仅回退主文件可能无效，应切换已验证的固定依赖副本。经授权单独提交回退 PR 和新的补丁号，禁止强推或改旧标签。

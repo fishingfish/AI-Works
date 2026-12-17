@@ -25,7 +25,7 @@ class Validation(unittest.TestCase):
                     ('Google.list,🚀 节点选择','Google.list,🔍 谷歌服务'),
                     ('policy-select-name=🇺🇸 美国-洛杉矶 02丨1X US','policy-select-name=missing'),
                     ('[Host]','[MITM]'), ('FINAL,🐟 漏网之鱼','FINAL,DIRECT'),
-                    ('/main/Custom.list','/main/Gone.list')]:
+                    ('/main/Mail.list','/main/Gone.list')]:
             with self.subTest(a=a), self.assertRaises(ValueError):
                 check.check(config=self.conf.replace(a,b))
 
@@ -60,7 +60,7 @@ class Validation(unittest.TestCase):
     def test_proposal_gate(self):
         base='b'*40
         rev='c'*40
-        changed='Shadowrocket_fish.conf\nmaintenance/sources.json'
+        changed='Shadowrocket_fish.conf\nmaintenance/Shadowrocket_fish.conf.in\nmaintenance/sources.json'
         for scenario, replies in [
             ('moved',[base,changed,'d'*40]),
             ('pending',[base,changed,base,'[{"headRefName":"update/awavenue-old"}]']),
@@ -87,7 +87,7 @@ class Validation(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             manifest=audit.snapshot(self.src,cache,'b'*40,'c'*40,Path(tmp))
             locked=(Path(tmp)/'restore.conf').read_text()
-            self.assertEqual(len(manifest),51)
+            self.assertEqual(len(manifest),len(check.urls(self.src)))
             self.assertNotIn('update-url',locked)
             self.assertTrue(all(v['fixed'] in locked for v in manifest.values()))
 
@@ -124,3 +124,23 @@ class Validation(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     audit.run(args)
             self.assertFalse((out/'candidate.json').exists())
+
+    def test_mobile_render(self):
+        from render import render, TEMPLATE
+        template = TEMPLATE.read_text()
+        for enabled in (False, True):
+            text = render(template, custom=enabled)
+            self.assertEqual('/Custom.list,' in text, enabled)
+            self.assertEqual('🧩 自定义规则 = ' in text, enabled)
+            self.assertFalse(any(l.startswith('#') for l in text.splitlines()))
+            self.assertNotIn('[Proxy]', text)
+            self.assertIn('dns-query#proxy', text)
+            self.assertIn('*.in-addr.arpa = server:system', text)
+            self.assertNotIn('._dns-sd._udp.0.', text)
+            self.assertEqual(render(text,custom=enabled),text)
+        with self.assertRaises(ValueError):
+            render(template.replace('[Proxy]', '[Proxy]\nprivate = fake'))
+        test=render(template,preview=True,trials=['portal.azure.cn'])
+        self.assertNotIn('update-url',test)
+        self.assertIn('DOMAIN,portal.azure.cn,',test)
+        self.assertNotIn('dm.wo.com.cn',test)

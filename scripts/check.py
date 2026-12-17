@@ -5,8 +5,8 @@ import json
 import re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-CONF = ROOT / 'Shadowrocket_fish.conf'
+from render import CONF, ROOT, TEMPLATE, render, custom_enabled
+
 SOURCES = ROOT / 'maintenance/sources.json'
 RAW = 'https://raw.githubusercontent.com/'
 SELF = RAW + 'fishingfish/AI-Works/refs/heads/main/'
@@ -29,7 +29,7 @@ def urls(src):
     remote = RAW + 'blackmatrix7/ios_rule_script/master/'
     items = [(remote if '/' in p else SELF) + p for p in src['paths']]
     items.append(RAW + 'TG-Twilight/AWAvenue-Ads-Rule/' + src['pin'] + '/' + src['filter'])
-    return items
+    return [u for u in items if custom_enabled() or not u.endswith("/Custom.list")]
 
 
 def groups(section, cases, inventory=None):
@@ -46,7 +46,7 @@ def groups(section, cases, inventory=None):
                 prefs[name] = item.split('=', 1)[1]
             else:
                 options[name].append(item)
-    require(len(options) == 23 and len(filters) == 7 and '🔍 谷歌服务' not in options, '策略组数量或名称不符')
+    require(len(options) == 22 + int(custom_enabled()) and len(filters) == 7 and '🔍 谷歌服务' not in options, '策略组数量或名称不符')
     for name, refs in options.items():
         require(bool(refs) != (name in filters), '空组或混用过滤条件 ' + name)
         require(set(refs) <= set(options) | BUILTIN, '未知策略 ' + name)
@@ -111,6 +111,8 @@ class Matcher:
 
 def check(cache=None, inventory=None, config=None, src=None):
     text = config if config is not None else CONF.read_text()
+    if config is None:
+        require(text == render(TEMPLATE.read_text()), '运行 python3 scripts/render.py 重新生成')
     src = src or json.loads(SOURCES.read_text())
     cases = json.loads((ROOT / 'tests/route_cases.json').read_text())
     require(not re.search(r'<<<<<<<|>>>>>>>|\[MITM\]|\[URL Rewrite\]', text, re.I), '非法配置段或冲突')
@@ -121,7 +123,7 @@ def check(cache=None, inventory=None, config=None, src=None):
             current = sec[line] = []
         else:
             current.append(line)
-    require(set(sec) == {'[General]', '[Proxy]', '[Proxy Group]', '[Rule]', '[Host]'} and not sec['[Proxy]'], '配置段异常')
+    require(set(sec) == {'[General]', '[Proxy Group]', '[Rule]', '[Host]'} and '[Proxy]' not in sec, '配置段异常')
     require([s for s in sec['[General]'] if s.startswith('update-url')] ==
             ['update-url = ' + SELF + CONF.name], '更新入口异常')
     allowed = groups(sec['[Proxy Group]'], cases, inventory)
@@ -149,11 +151,11 @@ def check(cache=None, inventory=None, config=None, src=None):
                 for record in records:
                     require(re.fullmatch(r'(DOMAIN(?:-SUFFIX|-KEYWORD)?,[a-zA-Z0-9_.-]+|IP-CIDR6?,[0-9a-fA-F:./]+,no-resolve)', record), record[:90])
         table.append((name, policy, Matcher(records, parts[0] == 'DOMAIN-SET')))
-    require(len(order) == 51 and set(order) == set(expected), '51 份源不完整')
+    require(len(order) == len(expected) and set(order) == set(expected), '规则源不完整')
     require(byfile['Google.list'] == '🚀 节点选择', 'Google 目标')
     require(all(byfile[n] == AD for n in ('AdvertisingLite.list','AdvertisingLite_Domain.list',Path(src['filter']).name)), '广告策略')
-    require([Path(u).name for u in order[:7]] == ['BlockHttpDNS.list','AdvertisingLite.list',
-            'AdvertisingLite_Domain.list',Path(src['filter']).name,'Custom.list','Mail.list','Google.list'], '前置顺序')
+    require([Path(u).name for u in order[:6 + int(custom_enabled())]] == ['BlockHttpDNS.list','AdvertisingLite.list',
+            'AdvertisingLite_Domain.list',Path(src['filter']).name, *(['Custom.list'] if custom_enabled() else []), 'Mail.list','Google.list'], '前置顺序')
     require(sec['[Rule]'][-2:] == ['GEOIP,CN,🔒 国内服务','FINAL,🐟 漏网之鱼'], '兜底顺序')
     if cache:
         def lookup(host):
