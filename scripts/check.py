@@ -59,7 +59,7 @@ def groups(section, cases, inventory=None):
             visit(child, path | {name})
     for name in options:
         visit(name, set())
-    defaults = {AD:'REJECT', AI:'🇺🇸 美国节点', '🚀 节点选择':'🇸🇬 新加坡节点',
+    defaults = {'🍎 苹果推送':'DIRECT', '🍏 苹果服务':'DIRECT', AD:'REJECT', AI:'🇺🇸 美国节点', '🚀 节点选择':'🇸🇬 新加坡节点',
                 '🔒 国内服务':'DIRECT', '📧 邮件服务':'PROXY', '🌍 非中国':'PROXY',
                 '🐟 漏网之鱼':'PROXY', '🎬 流媒体':'🚀 节点选择'}
     for name, value in defaults.items():
@@ -126,6 +126,8 @@ def check(cache=None, inventory=None, config=None, src=None):
     require(set(sec) == {'[General]', '[Proxy Group]', '[Rule]', '[Host]'} and '[Proxy]' not in sec, '配置段异常')
     require([s for s in sec['[General]'] if s.startswith('update-url')] ==
             ['update-url = ' + SELF + CONF.name], '更新入口异常')
+    require(not any('DST-PORT,5223' in row or 'DST-PORT,443' in row for row in sec['[Rule]']),
+            'APNs must not claim other services by port')
     allowed = groups(sec['[Proxy Group]'], cases, inventory)
     expected = urls(src)
     order, table, byfile = [], [], {}
@@ -147,6 +149,10 @@ def check(cache=None, inventory=None, config=None, src=None):
             body = path.read_text()
             records = lines(body)
             require((records or name == 'Custom.list') and '<html' not in body.lower(), name)
+            if name == 'ApplePush.list':
+                require(records == ['DOMAIN-SUFFIX,push.apple.com',
+                                    'DOMAIN,courier-push-apple.com.akadns.net',
+                                    'DOMAIN,push-apple.com.akadns.net'], 'unexpected APNs scope')
             if name == Path(src['filter']).name:
                 for record in records:
                     require(re.fullmatch(r'(DOMAIN(?:-SUFFIX|-KEYWORD)?,[a-zA-Z0-9_.-]+|IP-CIDR6?,[0-9a-fA-F:./]+,no-resolve)', record), record[:90])
@@ -154,8 +160,8 @@ def check(cache=None, inventory=None, config=None, src=None):
     require(len(order) == len(expected) and set(order) == set(expected), '规则源不完整')
     require(byfile['Google.list'] == '🚀 节点选择', 'Google 目标')
     require(all(byfile[n] == AD for n in ('AdvertisingLite.list','AdvertisingLite_Domain.list',Path(src['filter']).name)), '广告策略')
-    require([Path(u).name for u in order[:6 + int(custom_enabled())]] == ['BlockHttpDNS.list','AdvertisingLite.list',
-            'AdvertisingLite_Domain.list',Path(src['filter']).name, *(['Custom.list'] if custom_enabled() else []), 'Mail.list','Google.list'], '前置顺序')
+    require([Path(u).name for u in order[:7 + int(custom_enabled())]] == ['BlockHttpDNS.list','AdvertisingLite.list',
+            'AdvertisingLite_Domain.list',Path(src['filter']).name, *(['Custom.list'] if custom_enabled() else []), 'Mail.list','ApplePush.list','Google.list'], '前置顺序')
     require(sec['[Rule]'][-2:] == ['GEOIP,CN,🔒 国内服务','FINAL,🐟 漏网之鱼'], '兜底顺序')
     if cache:
         def lookup(host):

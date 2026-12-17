@@ -4,7 +4,7 @@
 
 只编辑 maintenance/Shadowrocket_fish.conf.in。保留模板中的说明、试验项和空自定义占位。运行 python3 scripts/render.py 重新生成 Shadowrocket_fish.conf，随模板一起提交；python3 scripts/render.py --check 可查漂移。空 Custom.list 不生成分组及下载引用，有有效规则时重新生成即可恢复。只在通配项也指向系统 DNS 时省略重复反向记录。保留 DoH 地址中的 #proxy。
 
-分支根目录 preview.conf 是本轮 iOS 测试的静态快照，使用 652eac8 的自有列表，无正式更新地址。以后测试新版本应取对应 CI 工件，不能把旧预览当最新版本。合并前移除分支预览文件与 README 临时链接。
+分支根目录 preview.conf 是本轮 iOS 测试的静态快照，使用本轮已验证提交的自有列表，无正式更新地址。以后测试新版本应取对应 CI 工件，不能把旧预览当最新版本。合并前移除分支预览文件与 README 临时链接。
 
 ## 验证与预览
 
@@ -22,6 +22,12 @@ Actions 的 Validate and prepare preview 也会生成 verified-config 工件。�
 - --trial 参数每次仅在 preview 启用列出的一个注释主机，可以重复。先单测 dm.wo.com.cn，再按实际业务分别测试 login.partner.microsoftonline.cn、outlook.office365.cn、portal.azure.cn、login.chinacloudapi.cn。未验证时不修改正式规则。不要把 .cn、GEOIP,CN 或整个国内网段提前。
 - 黑白名单先复现两轮。只在维护模板的放行区写精确主机和原策略组。182.254.116.116/32 为秋风拒绝与国内 /24 的已知重叠，不直接放行整段。观察 gvideo.qpic.cn、淘宝小程序、京东图片、微信、推送和支付页。原微信 DNS 例外保留，119.29.29.98/31 仍拒绝。禁用同源模块。
 - 静态匹配覆盖域名和已知目的 IP。未模拟 UA、端口、URL 正则、GeoIP/ASN、解析器与内置隧道。Google 登录和 AI 跨地区异常先临时同节点复测。检查 Code Assist 状态和 Gemini、Muse、Antigravity 登录、文件、长对话。单独切流媒体组，对照页面、播放接口与视频分片。国内下载和字节共享主机按日志逐项处理。
+
+## 苹果推送与共享域
+
+苹果推送默认 DIRECT。单个 push.apple.com 后缀覆盖 gateway、api、sandbox 等子域，也覆盖有域名可见的 443 回退。另有两个精确的 akadns.net 别名，必须在微软通用规则之前。其他主机使用 5223 时仍按实际业务匹配。仅见 IP 时走已有 IP 规则，例如 Apple.list 中的 17.0.0.0/8 默认直连；手动更改推送组不会改变这类连接。不要把整个共享 CDN 域或苹果地址段改为推送专用。
+
+导入后核对策略组实际选择，客户端若记住旧值则手动选 DIRECT。锁屏分别在 Wi-Fi、蜂窝及切换网络后检查消息及时性。若仅特定网络异常，临时将苹果推送改为节点选择并重新建立连接做对照。参考 [Apple 的 APNs 说明](https://support.apple.com/zh-cn/102266)。
 
 ## 发布门槛
 

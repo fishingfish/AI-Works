@@ -10,3 +10,4 @@
 - LICENSE 必须保留原作者 Ling_Jing 版权及 MIT 条款。保留 LingJingMaster、blackmatrix7、iab0x00、秋风署名。仅在线引用第三方列表，不重新发布整库，不提交订阅、令牌、私网日志或服务商模块。
 
 - 只改 maintenance/Shadowrocket_fish.conf.in，再运行 python3 scripts/render.py。iOS 文件不要包含说明、未启用候选、测试数据或无效占位。
+- APNs 默认 DIRECT，保留手选。ApplePush.list 位于微软共享域和 Apple 之前，不把所有 TCP 5223 或 443 流量当作推送。

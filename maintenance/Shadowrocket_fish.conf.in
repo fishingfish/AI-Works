@@ -1,6 +1,6 @@
 # Shadowrocket 配置（可分享版）
 # 使用方法：导入后在首页添加自己的节点或订阅，规则自动生效
-# v2.0.0-rc.2 | 2026-12-17 | 方案 v2.1
+# v2.0.0-rc.3 | 2026-12-17 | 方案 v2.1
 
 [General]
 update-url = https://raw.githubusercontent.com/fishingfish/AI-Works/refs/heads/main/Shadowrocket_fish.conf
@@ -63,7 +63,7 @@ block-quic = all-proxy
 
 🍏 苹果服务 = select,DIRECT,🚀 节点选择,PROXY,REJECT
 
-🍎 苹果推送 = select,🚀 节点选择,PROXY,DIRECT,REJECT
+🍎 苹果推送 = select,DIRECT,🚀 节点选择,PROXY,REJECT,policy-select-name=DIRECT
 
 🐱 代码托管 = select,🚀 节点选择,PROXY,DIRECT,REJECT
 
@@ -90,8 +90,6 @@ DOMAIN-SUFFIX,doubao.com,🔒 国内服务
 DOMAIN-SUFFIX,deepseek.com,🔒 国内服务
 DOMAIN-SUFFIX,deepseeksvc.com,🔒 国内服务
 
-AND,((PROTOCOL,TCP),(DST-PORT,5223)),🍎 苹果推送
-
 RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Shadowrocket/BlockHttpDNS/BlockHttpDNS.list,🧱 DNS 防泄露
 
 # 已复现误拦的精确放行区，指定原业务组。不要整站放行。
@@ -106,6 +104,9 @@ RULE-SET,https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/b70d71b
 RULE-SET,https://raw.githubusercontent.com/fishingfish/AI-Works/refs/heads/main/Custom.list,🧩 自定义规则
 
 RULE-SET,https://raw.githubusercontent.com/fishingfish/AI-Works/refs/heads/main/Mail.list,📧 邮件服务
+
+# 推送按主机匹配。在微软共享域及 Apple.list 前，保留苹果服务 IP 兜底。
+RULE-SET,https://raw.githubusercontent.com/fishingfish/AI-Works/refs/heads/main/ApplePush.list,🍎 苹果推送
 
 # 中国区候选，仅在测试副本逐项验证后保留
 # DOMAIN,login.partner.microsoftonline.cn,🔒 国内服务
@@ -186,8 +187,6 @@ RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/r
 RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Shadowrocket/Atlassian/Atlassian.list,🐱 代码托管
 
 RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Shadowrocket/Microsoft/Microsoft.list,Ⓜ️ 微软服务
-
-RULE-SET,https://raw.githubusercontent.com/fishingfish/AI-Works/refs/heads/main/ApplePush.list,🍎 苹果推送
 
 RULE-SET,https://raw.githubusercontent.com/fishingfish/AI-Works/refs/heads/main/Apple.list,🍏 苹果服务
 DOMAIN-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Shadowrocket/Apple/Apple_Domain.list,🍏 苹果服务

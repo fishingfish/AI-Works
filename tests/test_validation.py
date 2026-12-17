@@ -144,3 +144,24 @@ class Validation(unittest.TestCase):
         self.assertNotIn('update-url',test)
         self.assertIn('DOMAIN,portal.azure.cn,',test)
         self.assertNotIn('dm.wo.com.cn',test)
+
+    def test_apns_scope(self):
+        route = '🍎 苹果推送 = select,DIRECT,🚀 节点选择,PROXY,REJECT,policy-select-name=DIRECT'
+        self.assertIn(route, self.conf)
+        with self.assertRaises(ValueError):
+            check.check(config=self.conf.replace(route, route.replace('name=DIRECT','name=PROXY')))
+        for port in (5223, 443):
+            with self.subTest(port=port), self.assertRaises(ValueError):
+                check.check(config=self.conf.replace('[Rule]', f'[Rule]\nAND,((PROTOCOL,TCP),(DST-PORT,{port})),🍎 苹果推送'))
+
+    def test_no_redundant_local_domains(self):
+        for source in check.ROOT.glob('*.list'):
+            hosts = [line for line in check.lines(source.read_text())
+                     if line.startswith(('DOMAIN,','DOMAIN-SUFFIX,'))]
+            self.assertEqual(len(set(hosts)),len(hosts),source)
+            suffixes = {line.split(',')[1] for line in hosts if line.startswith('DOMAIN-SUFFIX,')}
+            for line in hosts:
+                kind, host = line.split(',')[:2]
+                parts = host.split('.')
+                covered = any('.'.join(parts[i:]) in suffixes for i in range(int(kind=='DOMAIN-SUFFIX'),len(parts)))
+                self.assertFalse(covered, f'{source.name}: {line}')

@@ -2,7 +2,7 @@
 
 一份开箱即用的 Shadowrocket 规则配置，导入后添加自己的节点或订阅即可使用。
 
-> v2.0.0-rc.2 对应方案 v2.1。下方正式入口和二维码指向 main。分支验收请使用 [测试说明](MAINTENANCE.md) 生成的独立副本。
+> v2.0.0-rc.3 对应方案 v2.1。下方正式入口和二维码指向 main。分支验收请使用 [测试说明](MAINTENANCE.md) 生成的独立副本。
 
 ## 配置文件
 
@@ -22,7 +22,7 @@
 | 🤖 AI 服务 | 🇺🇸 美国节点 | 🇸🇬 新加坡节点、🇯🇵 日本节点、🇭🇰 香港节点、🏠 家宽节点（美/新/日/港家宽、住宅及星链，组内默认 🇺🇸 美国-家宽 02丨5x US） |
 | 🎬 流媒体 | 🚀 节点选择 | 新加坡/香港/日本/美国节点、PROXY、DIRECT |
 | 💬 社交平台 | 🚀 节点选择 | 新加坡/香港/日本/美国节点、PROXY、DIRECT |
-| 🍎 苹果推送 | 🚀 节点选择 | PROXY、DIRECT |
+| 🍎 苹果推送 | DIRECT | 节点选择、PROXY、REJECT |
 | 🍏 苹果服务 | DIRECT | 节点选择、PROXY |
 | 🌍 非中国 | PROXY | 节点选择、DIRECT、日本节点 |
 | 🐟 漏网之鱼 | PROXY | 节点选择、DIRECT、日本节点 |
@@ -44,7 +44,7 @@
 
 1. 微信、私网名称、国内 AI 和推送例外，随后为 BlockHttpDNS。
 2. 经验证的精确放行、个人拒绝、AdvertisingLite 两表和秋风 Only.Ads。三份公共广告列表共用广告组。不使用 MITM 或 URL 重写。
-3. Custom.list 只放普通自定义分流，邮件协议单独匹配。Gmail 网页跟随普通节点。
+3. Custom.list 只放普通自定义分流，邮件协议单独匹配。苹果推送使用 push.apple.com 后缀和两个精确别名，优先于微软共享域，默认直连。Gmail 网页跟随普通节点。
 4. AI 专用主机和 YouTube 视频接口优先。Muse、Gemini、AI Studio、Antigravity、NotebookLM 跟随 AI。Google 账号和 OAuth 默认跟随节点选择。cloudcode-pa 同时影响 Code Assist，需实机复核。
 5. Google.list 直接使用节点选择，默认新加坡。其后为原有 AI、视频、社交、代码托管、微软和苹果规则。国内列表、Global、GEOIP,CN、FINAL 保持原序。非中国和兜底默认仍为 PROXY。
 
@@ -103,3 +103,4 @@ MIT。第三方规则遵循来源许可。
 
 - 2026-12-17 · 测试分支提供独立 preview.conf，依赖固定至 652eac8 验证快照，不跟随 main。正式合并前移除测试分发文件。
 - 2026-12-17 · rc.2 将维护源与 iOS 文件分离，移除说明、空段、空自定义引用和冗余 DNS-SD 映射。
+- 2026-12-17 · rc.3 苹果推送默认直连，移除全局 TCP 5223 匹配。精简 Google、AI 及推送的同组重复域名。

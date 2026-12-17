@@ -22,7 +22,8 @@
       "api.githubcopilot.com",
       "cursor.com",
       "openrouter.ai",
-      "perplexity.ai"
+      "perplexity.ai",
+      "gspe1-ssl.ls.apple.com"
     ],
     "🎬 流媒体": [
       "video.google.com",
@@ -47,7 +48,14 @@
       "lh3.googleusercontent.com",
       "mail.google.com",
       "accounts.google.com",
-      "oauth2.googleapis.com"
+      "oauth2.googleapis.com",
+      "bard.google.com",
+      "ai.google.dev",
+      "alkalicore-pa.clients6.google.com",
+      "makersuite.google.com",
+      "geller-pa.googleapis.com",
+      "alkalimakersuite-pa.clients6.google.com",
+      "proactivebackend-pa.googleapis.com"
     ],
     "📧 邮件服务": [
       "imap.gmail.com",
@@ -74,10 +82,21 @@
       "www.doubao.com"
     ],
     "🍎 苹果推送": [
-      "api.push.apple.com"
+      "api.push.apple.com",
+      "push.apple.com",
+      "17-courier.push.apple.com",
+      "api.sandbox.push.apple.com",
+      "gateway.push.apple.com",
+      "sandbox.push.apple.com",
+      "courier-push-apple.com.akadns.net",
+      "push-apple.com.akadns.net",
+      "courier.push.apple.com"
     ],
     "🍏 苹果服务": [
-      "www.icloud.com"
+      "www.icloud.com",
+      "17.249.1.1",
+      "www.apple.com",
+      "notpush.apple.com"
     ],
     "🐱 代码托管": [
       "github.com"
@@ -92,10 +111,14 @@
       "login.partner.microsoftonline.cn",
       "outlook.office365.cn",
       "portal.azure.cn",
-      "login.chinacloudapi.cn"
+      "login.chinacloudapi.cn",
+      "unrelated.akadns.net",
+      "login.microsoftonline.com"
     ],
     "🐟 漏网之鱼": [
-      "unmatched.example.invalid"
+      "unmatched.example.invalid",
+      "push.apple.com.example.invalid",
+      "unrelated-push.example.invalid"
     ]
   },
   "guard": [
