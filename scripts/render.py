@@ -52,6 +52,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
+    from normalize import normalize
+    normalize(ROOT, verify=args.check)
     mobile = render(TEMPLATE.read_text())
     if args.check:
         if CONF.read_text() != mobile:

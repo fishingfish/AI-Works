@@ -26,7 +26,8 @@ def lines(body):
 
 def urls(src):
     require(re.fullmatch('[0-9a-f]{40}', src['pin']), '秋风必须锁定完整 SHA')
-    remote = RAW + 'blackmatrix7/ios_rule_script/master/'
+    require(re.fullmatch('[0-9a-f]{40}', src['baseline_lite']), 'blackmatrix7 revision')
+    remote = RAW + 'blackmatrix7/ios_rule_script/' + src['baseline_lite'] + '/'
     items = [(remote if '/' in p else SELF) + p for p in src['paths']]
     items.append(RAW + 'TG-Twilight/AWAvenue-Ads-Rule/' + src['pin'] + '/' + src['filter'])
     return [u for u in items if custom_enabled() or not u.endswith("/Custom.list")]
@@ -112,6 +113,8 @@ class Matcher:
 def check(cache=None, inventory=None, config=None, src=None):
     text = config if config is not None else CONF.read_text()
     if config is None:
+        from normalize import normalize
+        normalize(ROOT, verify=True)
         require(text == render(TEMPLATE.read_text()), '运行 python3 scripts/render.py 重新生成')
     src = src or json.loads(SOURCES.read_text())
     cases = json.loads((ROOT / 'tests/route_cases.json').read_text())
@@ -186,6 +189,7 @@ def check(cache=None, inventory=None, config=None, src=None):
                                 f'新增 IP 冲突 {net} {other} {subnet}')
         print('路由样本', sum(map(len, cases['routes'].values())), '广告保护样本', len(cases['guard']))
     print('OK: 无引用错误', '含离线规则匹配' if cache else '仅结构和自有规则')
+    return table
 
 
 if __name__ == '__main__':

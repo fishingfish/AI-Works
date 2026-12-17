@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       propose:
-        description: Allow a validated draft PR
+        description: Allow a validated rule update draft PR
         type: boolean
         default: false
 concurrency:
@@ -68,6 +68,7 @@ jobs:
         run: |
           python3 scripts/check_upstreams.py --monitor --stage --commit "$GITHUB_SHA"
           test "$(jq -r .pin audit/candidate.json)" = "$EXPECTED"
+          python3 scripts/render.py --check
           python3 scripts/check.py
           python3 -m unittest discover -s tests -v
       - name: Propose only

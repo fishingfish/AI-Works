@@ -13,7 +13,7 @@ def command(*args):
 
 def propose(base, revision):
     sha(base)
-    branch = 'update/awavenue-' + sha(revision)[:12]
+    branch = 'update/rules-' + sha(revision)[:12]
     require(os.environ.get('GITHUB_REPOSITORY') == REPO and
             os.environ.get('GITHUB_REF') == 'refs/heads/main', 'untrusted context')
     require(command('git','rev-parse','HEAD') == base, 'wrong checkout')
@@ -23,7 +23,7 @@ def propose(base, revision):
         print('main moved, rerun review')
         return
     prs = json.loads(command('gh','pr','list','--repo',REPO,'--state','open','--json','headRefName,url','--limit','100'))
-    if any(pr['headRefName'].startswith('update/awavenue-') for pr in prs):
+    if any(pr['headRefName'].startswith(('update/rules-', 'update/awavenue-')) for pr in prs):
         print('Review the existing candidate first. No overwrite.')
         return
     if command('git','ls-remote','origin','refs/heads/'+branch):
@@ -31,10 +31,10 @@ def propose(base, revision):
         return
     command('git','add','--',*sorted(changed))
     command('git','-c','user.name=github-actions[bot]','-c','user.email=41898282+github-actions[bot]@users.noreply.github.com',
-            'commit','-m','Review Only.Ads '+revision)
+            'commit','-m','Review locked rules '+revision)
     command('git','push','origin','HEAD:refs/heads/'+branch)
     print(command('gh','pr','create','--repo',REPO,'--base','main','--head',branch,'--draft',
-                  '--title','Review Only.Ads '+revision[:12], '--body-file','audit/report.md'))
+                  '--title','Review locked rules '+revision[:12], '--body-file','audit/report.md'))
 
 
 def guarded_proposal(base, pin):

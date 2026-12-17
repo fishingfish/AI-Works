@@ -11,6 +11,7 @@ import time
 import urllib.request
 from pathlib import Path
 
+from inspect_rules import findings, overview, enforce
 from render import TEMPLATE, render
 from check import CONF, RAW, ROOT, SELF, SOURCES, check, lines, require, urls
 
@@ -58,43 +59,128 @@ def validate_sources(src):
     require((src['owner'], src['lite'], src['awa'], src['original'], src['filter']) ==
             (REPO, LITE, AWA, ORIGINAL, FILTER), 'unexpected origin')
     sha(src['pin'])
+    sha(src['baseline_lite'])
     sha(src['original_review_base'])
     expected = {Path(p).name for p in src['paths'] if '/' in p} | {Path(FILTER).name}
     require(set(src['baseline']) == expected, 'missing baseline digests')
     for path in src['paths']:
         require(re.fullmatch(r'(rule/Shadowrocket/[A-Za-z0-9_-]+/)?[A-Za-z0-9_-]+\.list',path), path)
-    require(len({Path(p).name for p in src['paths']}) == 50, 'source paths')
+    require(len(src['paths']) == len({Path(p).name for p in src['paths']}) == 50
+            and len(expected) == 43, 'source paths')
 
 
-def review_update(src, data, revision, cache):
-    old = (cache / Path(FILTER).name).read_bytes()
-    if lines(old.decode()) == lines(data.decode()):
+def verify_format(name, body):
+    data = lines(body)
+    require(data and len(data) <= 100000, 'empty or excessive '+name)
+    domain = name.endswith('_Domain.list')
+    for row in data:
+        require(len(row) <= 2048 and all(c.isprintable() for c in row), name)
+        if domain:
+            require(re.fullmatch(r'\.?[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*', row), name)
+        else:
+            require(re.fullmatch(r'(?:DOMAIN(?:-SUFFIX|-KEYWORD)?,[a-zA-Z0-9_.-]+|'
+                                 r'IP-(?:CIDR6?|ASN),[0-9a-fA-F:./]+,no-resolve|'
+                                 r'(?:USER-AGENT|URL-REGEX),[^,]+)', row), name)
+
+
+def obtain(src, folder, lite, awa, old=None):
+    def fetch(path):
+        repo, ref, prior = ((AWA, awa, src['pin']) if path == FILTER else
+                            (LITE, lite, src['baseline_lite']))
+        name = Path(path).name
+        if old and ref == prior:
+            shutil.copyfile(old/name, folder/name)
+        else:
+            (folder/name).write_bytes(download(f'{RAW}{repo}/{sha(ref)}/{path}'))
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        list(pool.map(fetch, [p for p in src['paths'] if '/' in p] + [FILTER]))
+
+
+def validate_cache(src, cache):
+    for name, expected in src['baseline'].items():
+        data = (cache/name).read_bytes()
+        require(summary(data) == expected, 'pinned digest mismatch: '+name)
+        verify_format(name, data.decode())
+
+
+def candidate(src, old, new, lite, awa, existing, out, report):
+    """Check both upstreams as one transaction. No working-tree writes here."""
+    updated = dict(src, baseline=dict(src['baseline']))
+    changes, blocked = {}, []
+    for name, base in src['baseline'].items():
+        data = (new/name).read_bytes()
+        if summary(data) == base:
+            continue
+        verify_format(name, data.decode())
+        before, after = lines((old/name).read_text()), lines(data.decode())
+        if before == after:
+            continue
+        removed, added = set(before)-set(after), set(after)-set(before)
+        changes[name] = [len(added), len(removed)]
+        report.append(f'- {name} +{len(added)} -{len(removed)}')
+        if max(len(added)+len(removed), abs(len(before)-len(after))) > len(before)*.2:
+            blocked.append(name)
+        key, ref = ('pin', awa) if name == Path(FILTER).name else ('baseline_lite', lite)
+        require(sha(ref) != src[key], 'pinned source changed: '+name)
+        updated[key] = ref
+    require(not blocked, 'delta over 20%: '+','.join(blocked))
+    if not changes:
         return None
-    require(revision != src['pin'], 'pinned file changed')
-    original = set(lines(old.decode()))
-    proposed = set(lines(data.decode()))
-    require(len(original ^ proposed) <= len(original) * .20, 'large delta: manual review')
-    updated = dict(src, pin=sha(revision), baseline=dict(src['baseline']))
-    updated['baseline'][Path(FILTER).name] = summary(data)
-    text = CONF.read_text().replace(src['pin'], revision)
-    with tempfile.TemporaryDirectory() as tmp:
-        dest = Path(tmp) / 'rules'
-        shutil.copytree(cache, dest)
-        (dest / Path(FILTER).name).write_bytes(data)
-        check(dest, config=text, src=updated)
-    return text, updated, {'added':sorted(proposed-original), 'removed':sorted(original-proposed)}
+    template = TEMPLATE.read_text()
+    for key in ('baseline_lite','pin'):
+        template = template.replace(src[key], updated[key])
+    # A single revision covers all 42 files, including comment-only changes.
+    for name in updated['baseline']:
+        key = 'pin' if name == Path(FILTER).name else 'baseline_lite'
+        if updated[key] == src[key]:
+            shutil.copyfile(old/name, new/name)
+        updated['baseline'][name] = summary((new/name).read_bytes())
+    validate_cache(updated, new)
+    text = render(template)
+    proposed = findings(check(new, config=text, src=updated))
+    added = proposed - existing
+    save(out/'changes.json', dict(files=changes, added=sorted(added), removed=sorted(existing-proposed)))
+    report.append('New review signals '+json.dumps(overview(added)))
+    report.append('Significant items in changes.json require review even if regression samples pass.')
+    enforce(proposed)
+    # Bind the second job to both immutable revisions and every digest.
+    token = hashlib.sha256(json.dumps(updated, sort_keys=True).encode()).hexdigest()[:40]
+    return template, text, updated, dict(pin=token, lite=updated['baseline_lite'], awa=updated['pin'], files=changes)
+
+
+def monitor(src, cache, existing, out, report, stage):
+    lite, awa = head(LITE, 'master'), head(AWA, 'main')
+    report.extend([f'https://github.com/{LITE}/compare/{src["baseline_lite"]}...{lite}',
+                   f'https://github.com/{AWA}/compare/{src["pin"]}...{awa}'])
+    if (lite, awa) == (src['baseline_lite'], src['pin']):
+        return False
+    with tempfile.TemporaryDirectory() as folder:
+        new = Path(folder)
+        obtain(src, new, lite, awa, cache)
+        result = candidate(src, cache, new, lite, awa, existing, out, report)
+        if result is None:
+            return False
+        template, text, updated, proposal = result
+        report.append('Review changes.json from source-audit and test on iPhone before approving. '
+                      'Use restore.conf from the audit for the previous version.')
+        if stage:
+            TEMPLATE.write_text(template)
+            CONF.write_text(text)
+            save(SOURCES, updated)
+        save(out/'candidate.json', proposal)
+        return True
 
 
 def snapshot(src, cache, own, lite, out):
     """Capture hashes and stable references. No third-party list redistribution."""
+    require(lite == src['baseline_lite'], 'unverified lite revision')
     text = CONF.read_text()
     locked = '\n'.join(l for l in text.splitlines() if not l.startswith('update-url')) + '\n'
     manifest = {}
     for url in urls(src):
         name = Path(url).name
         local = url.startswith(SELF)
-        fixed = url.replace(SELF, RAW+REPO+'/'+sha(own)+'/').replace(
-            RAW+LITE+'/master/', RAW+LITE+'/'+sha(lite)+'/')
+        fixed = url.replace(SELF, RAW+REPO+'/'+sha(own)+'/')
         data = ((ROOT if local else cache) / name).read_bytes()
         manifest[name] = dict(summary(data), url=url, fixed=fixed)
         locked = locked.replace(url, fixed)
@@ -109,7 +195,7 @@ def run(args):
     validate_sources(src)
     out = args.output
     out.mkdir(parents=True, exist_ok=True)
-    for name in ('candidate.json','restore.conf','manifest.json','state.json','preview.conf','report.md'):
+    for name in ('signals.json','changes.json','candidate.json','restore.conf','manifest.json','state.json','preview.conf','report.md'):
         (out/name).unlink(missing_ok=True)
     check()
     now = dt.datetime.now(dt.timezone.utc).date()
@@ -117,64 +203,39 @@ def run(args):
     last = dt.date.fromisoformat(previous['checked']) if previous else None
     monthly = not last or last.strftime('%Y-%m') != now.strftime('%Y-%m')
     report = ['# Rule audit', f'Checked {now} UTC / {args.commit}']
-    if not last or (now-last).days > 10:
+    if args.previous and (not last or (now-last).days > 10):
         report.append('Missing or stale (>10 days) run history. Check Actions schedules.')
     with tempfile.TemporaryDirectory() as temp:
         cache = args.cache or Path(temp)
+        lite = sha(src['baseline_lite'])
         if args.cache:
-            lite = sha(args.lite_sha)
-            upstream = src['original_review_base']
+            require(sha(args.lite_sha) == lite, 'wrong offline revision')
         else:
-            lite = head(LITE, 'master')
-            upstream = head(ORIGINAL, 'main') if args.monitor else src['original_review_base']
-            def fetch(path):
-                link = RAW + (f'{AWA}/{src["pin"]}/' if path == FILTER else f'{LITE}/{lite}/') + path
-                (cache / Path(path).name).write_bytes(download(link))
-            with concurrent.futures.ThreadPoolExecutor(4) as pool:
-                list(pool.map(fetch, [p for p in src['paths'] if '/' in p] + [FILTER]))
-        check(cache)
+            obtain(src, cache, lite, src['pin'])
+        validate_cache(src, cache)
+        current = findings(check(cache))
+        save(out/'signals.json', sorted(current))
+        report.append('Static review signals, not confirmed errors: '+json.dumps(overview(current)))
+        enforce(current)
         if args.integration:
             import subprocess, os, sys
-            subprocess.run([sys.executable,"-m","unittest","discover","-s","tests","-v"], check=True, env=dict(os.environ, RULE_CACHE=str(cache.resolve())))
+            subprocess.run([sys.executable,"-m","unittest","discover","-s","tests","-v"],
+                           check=True, env=dict(os.environ, RULE_CACHE=str(cache.resolve())))
         files = snapshot(src, cache, args.commit, lite, out)
-        warn = []
-        for key, item in files.items():
-            if key not in src['baseline']:
-                continue
-            base = src['baseline'][key]
-            prev = previous.get('files',{}).get(key,base)
-            if key == Path(FILTER).name:
-                require(item['sha256'] == base['sha256'], 'pinned digest mismatch')
-            if item['sha256'] != base['sha256'] or item['sha256'] != prev['sha256']:
-                report.append(f"- {key}: baseline {base['lines']}, previous {prev['lines']}, now {item['lines']} ({item['sha256'][:12]})")
-                if abs(item['lines'] - base['lines']) > base['lines'] * .2:
-                    warn.append(key)
-        report += [f'blackmatrix7 {lite}',
-                   f'https://github.com/{LITE}/compare/{src["baseline_lite"]}...{lite}', f'Original review due: {monthly or upstream != src["original_review_base"]}',
-                   f'https://github.com/{ORIGINAL}/compare/{src["original_review_base"]}...{upstream}']
-        if warn:
-            (out/'report.md').write_text('\n'.join(report))
-            raise ValueError('manual review required: '+','.join(warn))
-        candidate = None
+        report += [f'Locked blackmatrix7 {lite}', f'Locked Only.Ads {src["pin"]}']
+        upstream = src['original_review_base']
         if args.monitor:
             require(not args.cache, 'monitor requires live data')
-            latest = head(AWA, 'main')
-            candidate = review_update(src, download(f'{RAW}{AWA}/{latest}/{FILTER}'), latest, cache)
-            report.append(f'AWA checked {latest}, adopted {src["pin"]}')
-            if candidate:
-                text, updated, delta = candidate
-                report.append('Impacts the shared ad group. Check AI, payment, push and media before approval. Roll back to ' + src['pin'])
-                report.append(f'AWA candidate +{len(delta["added"])} -{len(delta["removed"])}. Device verification pending.')
-                report.append(f'https://github.com/{AWA}/compare/{src["pin"]}...{latest}')
-                if args.stage:
-                    template = TEMPLATE.read_text().replace(src['pin'], latest)
-                    require(render(template) == text, 'template mismatch')
-                    TEMPLATE.write_text(template)
-                    CONF.write_text(text)
-                    save(SOURCES, updated)
-                save(out/'candidate.json', dict(pin=latest, **delta))
-        if not candidate:
-            report.append('No automatic change proposed.')
+            try:
+                upstream = head(ORIGINAL, 'main')
+                report.append(f'Original review due: {monthly or upstream != src["original_review_base"]}')
+                report.append(f'https://github.com/{ORIGINAL}/compare/{src["original_review_base"]}...{upstream}')
+                if not monitor(src, cache, current, out, report, args.stage):
+                    report.append('No rule changes proposed.')
+            except Exception as error:
+                report.append('Blocked. Inspect log. '+type(error).__name__)
+                (out/'report.md').write_text('\n\n'.join(report)+'\n')
+                raise
         (out/'report.md').write_text('\n\n'.join(report)+'\n')
         save(out/'state.json', {'checked':str(now),'upstream':upstream,'files':files})
         if not args.monitor:
