@@ -75,3 +75,21 @@ class Mobile(unittest.TestCase):
         bad = check.CONF.read_text().replace('DOMAIN,aweme.snssdk.com,','DOMAIN-SUFFIX,snssdk.com,')
         with self.assertRaisesRegex(ValueError,'other.snssdk.com'):
             check.check(os.environ['RULE_CACHE'],config=bad)
+
+    def test_rate_limit_fallback(self):
+        from unittest.mock import patch
+        from urllib.error import HTTPError
+        expected = 'c'*40
+        for code in (403,429):
+            with patch.object(audit,'download',side_effect=HTTPError('url',code,'limited',{},None)), \
+                 patch.object(audit.subprocess,'check_output',return_value=expected+'\trefs/heads/main\n') as git:
+                self.assertEqual(audit.head(audit.ORIGINAL,'main'),expected)
+                self.assertIn('ls-remote',git.call_args.args[0])
+                git.return_value = expected+'\trefs/heads/other\n'
+                with self.assertRaises(ValueError):
+                    audit.head(audit.ORIGINAL,'main')
+        with patch.object(audit,'download',side_effect=HTTPError('url',404,'missing',{},None)), \
+             patch.object(audit.subprocess,'check_output') as git:
+            with self.assertRaises(HTTPError):
+                audit.head(audit.ORIGINAL,'main')
+            git.assert_not_called()

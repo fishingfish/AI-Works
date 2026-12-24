@@ -9,6 +9,8 @@ import shutil
 import tempfile
 import time
 import urllib.request
+import urllib.error
+import subprocess
 from pathlib import Path
 
 from inspect_rules import findings, overview, enforce
@@ -44,7 +46,21 @@ def download(url):
 
 
 def head(repo, branch):
-    return sha(json.loads(download(f'https://api.github.com/repos/{repo}/commits/{branch}'))['sha'])
+    require((repo, branch) in ((ORIGINAL, 'main'), (LITE, 'master'), (AWA, 'main')), 'unexpected branch')
+    try:
+        return sha(json.loads(download(f'https://api.github.com/repos/{repo}/commits/{branch}'))['sha'])
+    except urllib.error.HTTPError as exc:
+        if exc.code not in (403, 429):
+            raise
+    # Read a single public ref when the runner's anonymous API quota is exhausted.
+    ref = 'refs/heads/'+branch
+    print('API limited, checking public Git ref', repo, ref)
+    row = subprocess.check_output(['git','-c','credential.helper=','-c','http.followRedirects=false',
+                                   'ls-remote','--refs','--exit-code',f'https://github.com/{repo}.git',ref],
+                                  text=True, timeout=30)
+    fields = row.split()
+    require(len(fields) == 2 and fields[1] == ref, 'unexpected ref response')
+    return sha(fields[0])
 
 
 def summary(data):
@@ -218,7 +234,7 @@ def run(args):
         report.append('Static review signals, not confirmed errors: '+json.dumps(overview(current)))
         enforce(current)
         if args.integration:
-            import subprocess, os, sys
+            import os, sys
             subprocess.run([sys.executable,"-m","unittest","discover","-s","tests","-v"],
                            check=True, env=dict(os.environ, RULE_CACHE=str(cache.resolve())))
         files = snapshot(src, cache, args.commit, lite, out)
