@@ -144,3 +144,30 @@ class Validation(unittest.TestCase):
                 parts = host.split('.')
                 covered = any('.'.join(parts[i:]) in suffixes for i in range(int(kind=='DOMAIN-SUFFIX'),len(parts)))
                 self.assertFalse(covered, f'{source.name}: {line}')
+
+    def test_mobile_scope(self):
+        from inspect_rules import AI_HINT
+        for host in ('robinfrontend-pa.googleapis.com', 'webchannel-robinfrontend-pa.googleapis.com',
+                     'geminiweb-pa.clients6.google.com', 'antigravity.google.com'):
+            rule = f'DOMAIN,{host},{check.AI}'
+            self.assertTrue(AI_HINT.search(host))
+            self.assertEqual(self.conf.count(rule), 1)
+            self.assertLess(self.conf.index(rule), self.conf.index('/Google.list,'))
+        for host in ('img.dittocdn.com','static.dittocdn.com'):
+            self.assertLess(self.conf.index('Only.Ads.list,'), self.conf.index('DOMAIN,'+host+','))
+        self.assertNotIn('DOMAIN-SUFFIX,dittocdn.com,', self.conf)
+
+    def test_ad_image_trials(self):
+        from render import render, TEMPLATE
+        for host in ('ads-i3.xhscdn.com', 'ads-i4.xhscdn.com'):
+            self.assertNotIn(host,self.conf)
+            trial = render(TEMPLATE.read_text(),preview=True,trials=[host])
+            self.assertEqual(trial.replace('DOMAIN,'+host+','+check.AD+'\n',''),
+                             render(TEMPLATE.read_text(),preview=True))
+
+    @unittest.skipUnless(os.getenv('RULE_CACHE'),'requires verified lists')
+    def test_mobile_regression(self):
+        for row in ('DOMAIN,robinfrontend-pa.googleapis.com,🤖 AI 服务',
+                    'DOMAIN,img.dittocdn.com,🔒 国内服务'):
+            with self.subTest(row=row),self.assertRaisesRegex(ValueError, 'expected'):
+                check.check(os.environ['RULE_CACHE'],config=self.conf.replace(row,''))

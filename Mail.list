@@ -2,11 +2,10 @@
 # AUTHOR: fishingfish (based on work by LingJingMaster)
 # DESC: Mail transport endpoints for IMAP, POP3, and SMTP
 # DOMAIN: 14
-# DOMAIN-SUFFIX: 2
-# TOTAL: 16
+# DOMAIN-SUFFIX: 1
+# TOTAL: 15
 
-# Apple iCloud Mail
-DOMAIN-SUFFIX,mail.icloud.com.cn
+# Apple iCloud Mail (China endpoints follow Apple.list)
 DOMAIN-SUFFIX,mail.me.com
 
 # Gmail

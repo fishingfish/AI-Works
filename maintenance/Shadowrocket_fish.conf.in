@@ -1,6 +1,6 @@
 # Shadowrocket 配置（可分享版）
 # 使用方法：导入后在首页添加自己的节点或订阅，规则自动生效
-# v2.0.0-rc.4 | 2026-12-17 | 方案 v2.2
+# v2.0.0-rc.5 | 2026-12-24 | 方案 v2.3
 
 [General]
 update-url = https://raw.githubusercontent.com/fishingfish/AI-Works/refs/heads/main/Shadowrocket_fish.conf
@@ -95,6 +95,9 @@ RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/0b6897dc
 # 已复现误拦的精确放行区，指定原业务组。不要整站放行。
 # 个人精准拒绝区，仅在实机确认后启用
 # DOMAIN,dm.wo.com.cn,🛑 广告拦截
+# 仅供 --trial 对照，默认不拦截未验证图片资源
+# DOMAIN,ads-i3.xhscdn.com,🛑 广告拦截
+# DOMAIN,ads-i4.xhscdn.com,🛑 广告拦截
 # 公共广告源，秋风仅用纯广告 RULE-SET
 RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/0b6897dc17e0c513d25449c935a9694818e32f0c/rule/Shadowrocket/AdvertisingLite/AdvertisingLite.list,🛑 广告拦截
 DOMAIN-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/0b6897dc17e0c513d25449c935a9694818e32f0c/rule/Shadowrocket/AdvertisingLite/AdvertisingLite_Domain.list,🛑 广告拦截
@@ -108,6 +111,18 @@ RULE-SET,https://raw.githubusercontent.com/fishingfish/AI-Works/refs/heads/main/
 # 推送按主机匹配。在微软共享域及 Apple.list 前，保留苹果服务 IP 兜底。
 RULE-SET,https://raw.githubusercontent.com/fishingfish/AI-Works/refs/heads/main/ApplePush.list,🍎 苹果推送
 
+# 已知国内入口和资源，位于广告和自定义之后，不接管共享 CDN 整域
+DOMAIN,img.dittocdn.com,🔒 国内服务
+DOMAIN,static.dittocdn.com,🔒 国内服务
+DOMAIN,xhslink.com,🔒 国内服务
+DOMAIN,www.xhslink.com,🔒 国内服务
+DOMAIN,www.kimi.com,🔒 国内服务
+DOMAIN,kimi.com,🔒 国内服务
+DOMAIN,qianwen.com,🔒 国内服务
+DOMAIN,www.qianwen.com,🔒 国内服务
+DOMAIN,www.volcengine.com,🔒 国内服务
+DOMAIN,www.minimaxi.com,🔒 国内服务
+
 # 中国区候选，仅在测试副本逐项验证后保留
 # DOMAIN,login.partner.microsoftonline.cn,🔒 国内服务
 # DOMAIN,outlook.office365.cn,🔒 国内服务
@@ -118,7 +133,21 @@ RULE-SET,https://raw.githubusercontent.com/fishingfish/AI-Works/refs/heads/main/
 DOMAIN-SUFFIX,muse.ai,🤖 AI 服务
 DOMAIN-SUFFIX,antigravity.google,🤖 AI 服务
 DOMAIN,gemini.google.com,🤖 AI 服务
+DOMAIN,robinfrontend-pa.googleapis.com,🤖 AI 服务
+DOMAIN,webchannel-robinfrontend-pa.googleapis.com,🤖 AI 服务
+DOMAIN,geminiweb-pa.clients6.google.com,🤖 AI 服务
+DOMAIN,geminiweb-pa.clients.google.com,🤖 AI 服务
+DOMAIN,gemini.gstatic.com,🤖 AI 服务
+DOMAIN,gemini.cloud.google.com,🤖 AI 服务
+DOMAIN,cloudaicompanion.googleapis.com,🤖 AI 服务
+DOMAIN,geminicloudassist.googleapis.com,🤖 AI 服务
+DOMAIN,antigravity.google.com,🤖 AI 服务
 DOMAIN,aistudio.google.com,🤖 AI 服务
+DOMAIN,ai.google.dev,🤖 AI 服务
+DOMAIN,makersuite.google.com,🤖 AI 服务
+DOMAIN,alkalimakersuite-pa.clients6.google.com,🤖 AI 服务
+DOMAIN,webchannel-alkalimakersuite-pa.clients6.google.com,🤖 AI 服务
+DOMAIN,bard.google.com,🤖 AI 服务
 DOMAIN,generativelanguage.googleapis.com,🤖 AI 服务
 DOMAIN,antigravity-unleash.goog,🤖 AI 服务
 DOMAIN,daily-cloudcode-pa.googleapis.com,🤖 AI 服务

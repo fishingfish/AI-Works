@@ -23,6 +23,15 @@ Actions 的 Validate and prepare preview 也会生成 verified-config 工件。�
 - 黑白名单先复现两轮。只在维护模板的放行区写精确主机和原策略组。182.254.116.116/32 为秋风拒绝与国内 /24 的已知重叠，不直接放行整段。观察 gvideo.qpic.cn、淘宝小程序、京东图片、微信、推送和支付页。原微信 DNS 例外保留，119.29.29.98/31 仍拒绝。禁用同源模块。
 - 静态匹配覆盖域名和已知目的 IP。未模拟 UA、端口、URL 正则、GeoIP/ASN、解析器与内置隧道。Google 登录和 AI 跨地区异常先临时同节点复测。检查 Code Assist 状态和 Gemini、Muse、Antigravity 登录、文件、长对话。单独切流媒体组，对照页面、播放接口与视频分片。国内下载和字节共享主机按日志逐项处理。
 
+## v2.3 手机分流验收
+
+导入新的固定链接并选中该配置，保留旧配置供回退。检查配置正文能找到 webchannel-robinfrontend-pa.googleapis.com，确认自有规则均为新快照地址，重新连接后检查新请求。旧日志中的匹配文字不能单独证明缓存状态。
+
+- Gemini App 新对话与流式回复应走 AI。单独匹配 robinfrontend 和 webchannel-robinfrontend，避免把 signaler、Google 登录、通用存储及统计接口整体切换。检查 GitHub Copilot 建议及 GitHub 普通下载。检查 Muse 和 Meta AI，WhatsApp 共享传输仍跟社交。
+- 小红书首页、图集、视频、短链接分别验证。img.dittocdn.com 和 static.dittocdn.com 在广告后按主机走国内。需要验证广告图片时分别用 --trial ads-i3.xhscdn.com 或 --trial ads-i4.xhscdn.com 生成单项对照。未确认误杀风险前不在默认配置启用。统计与崩溃报告同样不一刀切。
+- 核对中国区 iCloud 邮件、地图、商店图片走苹果服务，Gmail 协议走邮件。保留苹果推送独立手选。国内 Kimi、千问等只补入口，境外版、共用 CDN 及纯 IP 流量仍需独立判断。
+- 每次升级跑 tests/route_cases.json 并测试删除关键规则后能否检出异常。域名回归不等同于整款 App 验收。禁止提交日志原件、设备标识、会话时间和私人节点。
+
 ## 苹果推送与共享域
 
 苹果推送默认 DIRECT。单个 push.apple.com 后缀覆盖 gateway、api、sandbox 等子域，也覆盖有域名可见的 443 回退。另有两个精确的 akadns.net 别名，必须在微软通用规则之前。其他主机使用 5223 时仍按实际业务匹配。仅见 IP 时走已有 IP 规则，例如 Apple.list 中的 17.0.0.0/8 默认直连；手动更改推送组不会改变这类连接。不要把整个共享 CDN 域或苹果地址段改为推送专用。

@@ -7,7 +7,8 @@ from normalize import ancestors
 CN = '🔒 国内服务'
 PUSH = '🍎 苹果推送'
 AI_HINT = re.compile(r'(^|[.-])(ai|llm|gpt\w*|chatgpt|openai|gemini|claude|anthropic|muse|'
-                     r'copilot|antigravity|deepseek|grok|perplexity|notebooklm|aistudio)([.-]|$)')
+                     r'robinfrontend|geminiweb|alkalimakersuite|makersuite|cloudcode|aicode|githubcopilot|copilot|'
+                     r'antigravity|deepseek|grok|perplexity|notebooklm|aistudio|windsurf|codeium|cursor|kimi|qianwen)([.-]|$)')
 
 
 def findings(table):

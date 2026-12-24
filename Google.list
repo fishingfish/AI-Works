@@ -3,19 +3,16 @@
 # REPO: https://github.com/blackmatrix7/ios_rule_script
 # UPDATED: 2025-12-08 02:06:19
 
-# Local revision: 2026-12-17
-# DOMAIN: 3
+# Local revision: 2026-12-24
+# DOMAIN: 1
 # DOMAIN-KEYWORD: 7
 # DOMAIN-SUFFIX: 676
 # IP-CIDR: 5
 # USER-AGENT: 3
-# TOTAL: 694
+# TOTAL: 692
 
 # Shared Google endpoints. Specific AI hosts are routed first in the main configuration.
 DOMAIN-SUFFIX,generativeai.google
-# > > Antigravity
-DOMAIN,antigravity.google
-DOMAIN,antigravity-unleash.goog
 # > > DeepMind (deepmind.com already in list below)
 DOMAIN-SUFFIX,deepmind.google
 # > > NotebookLM
