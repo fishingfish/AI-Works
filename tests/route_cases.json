@@ -79,7 +79,8 @@
       "makersuite.google.com",
       "alkalimakersuite-pa.clients6.google.com",
       "webchannel-alkalimakersuite-pa.clients6.google.com",
-      "bard.google.com"
+      "bard.google.com",
+      "hatch-api.meta.ai"
     ],
     "🎬 流媒体": [
       "video.google.com",
@@ -123,7 +124,12 @@
       "smtp.gmail.com",
       "imap.mail.me.com",
       "smtp.mail.me.com",
-      "outlook.office365.com"
+      "outlook.office365.com",
+      "m.hotmail.com",
+      "eas.outlook.com",
+      "imap-mail.outlook.com",
+      "smtp-mail.outlook.com",
+      "smtp.office365.com"
     ],
     "🛑 广告拦截": [
       "ad.doubleclick.net",
@@ -135,7 +141,14 @@
       "182.254.116.116",
       "ads-img-bak.xhscdn.com",
       "ads-vp5.xhscdn.com",
-      "ads-video-qc.xhscdn.com"
+      "ads-video-qc.xhscdn.com",
+      "cm.bilibili.com",
+      "p1.d.meituan.net",
+      "data-sdk-uuid-log.d.meituan.net",
+      "maplocatesdksnapshot.d.meituan.net",
+      "analytics.snssdk.com",
+      "toblog.snssdk.com",
+      "dreport.meituan.net"
     ],
     "🔒 国内服务": [
       "www.taobao.com",
@@ -242,7 +255,18 @@
       "www.quark.cn",
       "www.minimaxi.com",
       "www.xhslink.com",
-      "kimi.com"
+      "kimi.com",
+      "aweme.snssdk.com",
+      "ecomuser.snssdk.com",
+      "render.ecombdpage.com",
+      "cn.pool.ntp.org",
+      "api5-normal-lf.amemv.com",
+      "v5-ex-dyseries.douyinvod.com",
+      "p26-item.ecombdimg.com",
+      "ec5-core-hl.ecombdapi.com",
+      "p3.douyinpic.com",
+      "rec.xiaohongshu.com",
+      "sns-note-i1.xhscdn.com"
     ],
     "🍎 苹果推送": [
       "api.push.apple.com",
@@ -281,10 +305,19 @@
       "api.github.com"
     ],
     "💬 社交平台": [
-      "t.me"
+      "t.me",
+      "www.tiktok.com",
+      "api.tiktokv.com",
+      "other.snssdk.com"
     ],
     "🧱 DNS 防泄露": [
-      "119.29.29.98"
+      "119.29.29.98",
+      "119.28.28.98",
+      "httpdns.meituan.com",
+      "httpdns.bilivideo.com",
+      "httpdns.music.163.com",
+      "202.90.108.13",
+      "202.90.110.46"
     ],
     "Ⓜ️ 微软服务": [
       "login.partner.microsoftonline.cn",
@@ -292,13 +325,20 @@
       "portal.azure.cn",
       "login.chinacloudapi.cn",
       "unrelated.akadns.net",
-      "login.microsoftonline.com"
+      "login.microsoftonline.com",
+      "www.hotmail.com",
+      "outlook.live.com",
+      "www.outlook.com"
     ],
     "🐟 漏网之鱼": [
       "unmatched.example.invalid",
       "push.apple.com.example.invalid",
       "unrelated-push.example.invalid",
       "img.dittocdn.com.example.invalid"
+    ],
+    "🌍 非中国": [
+      "sg.pool.ntp.org",
+      "hk.pool.ntp.org"
     ]
   },
   "guard": [
@@ -521,7 +561,24 @@
     "makersuite.google.com",
     "alkalimakersuite-pa.clients6.google.com",
     "webchannel-alkalimakersuite-pa.clients6.google.com",
-    "bard.google.com"
+    "bard.google.com",
+    "aweme.snssdk.com",
+    "ecomuser.snssdk.com",
+    "render.ecombdpage.com",
+    "cn.pool.ntp.org",
+    "api5-normal-lf.amemv.com",
+    "v5-ex-dyseries.douyinvod.com",
+    "p26-item.ecombdimg.com",
+    "ec5-core-hl.ecombdapi.com",
+    "p3.douyinpic.com",
+    "rec.xiaohongshu.com",
+    "sns-note-i1.xhscdn.com",
+    "m.hotmail.com",
+    "eas.outlook.com",
+    "imap-mail.outlook.com",
+    "smtp-mail.outlook.com",
+    "smtp.office365.com",
+    "hatch-api.meta.ai"
   ],
   "nodes": {
     "美国 1X": "美国",

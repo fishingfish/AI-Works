@@ -15,13 +15,22 @@ python3 scripts/check.py
 python3 scripts/check_upstreams.py --integration --commit "$(git rev-parse HEAD)"
 ```
 
-Actions 的 Validate and prepare preview 也会生成 verified-config 工件。在测试分支的运行中取 preview.conf，导入为单独本地配置。不要直接导入分支主文件，它保留正式 update-url。preview 和 restore 使用固定版本、无更新入口。保留旧配置，首页全局路由选择“配置”，检查 50 份资源（Custom 有效时 51 份）加载、广告组 REJECT、节点选择新加坡、AI 美国及实际首选名。测试后切回正式版。
-同一工件的 A-baseline.conf 为去除冗余项后的 7debebc 基线，B-only-ads.conf 仅在 A 上增加秋风，供本次 A/B 验收；preview.conf 为完整候选，restore.conf 是该提交的固定引用快照。A/B 固定本次评审时的 blackmatrix7 版本，不代表未来发布前的最新旧版。不要同时启用多份配置。
+Actions 的 Validate and prepare preview 也会生成 verified-config 工件。本轮 v2.4 在测试分支的运行中取 v24-test.conf，导入为单独本地配置。不要直接导入分支主文件，它保留正式 update-url。preview 和 restore 使用固定版本、无更新入口。保留旧配置，首页全局路由选择“配置”，检查 50 份资源（Custom 有效时 51 份）加载、广告组 REJECT、节点选择新加坡、AI 美国及实际首选名。测试后切回正式版。
+同一工件的 A-baseline.conf 为去除冗余项后的 7debebc 基线，B-only-ads.conf 仅在 A 上增加秋风，供本次 A/B 验收；工件中的 preview.conf 和 restore.conf 默认是同一份不含试验的固定配置。A/B 固定本次评审时的 blackmatrix7 版本，不代表未来发布前的最新旧版。不要同时启用多份配置。
 
 - 离线用 --cache 指向 43 份已验证的外部文件目录，按文件名存放，同时传 --lite-sha 指明对应 blackmatrix7 完整提交。自有 8 份从工作树读取。真实节点只在本机使用 python3 scripts/check.py --nodes /私有目录/节点名.txt 复核，不上传。无可用默认节点或多地区误判时暂停发布。
 - --trial 参数每次仅在 preview 启用列出的一个注释主机，可以重复。先单测 dm.wo.com.cn，再按实际业务分别测试 login.partner.microsoftonline.cn、outlook.office365.cn、portal.azure.cn、login.chinacloudapi.cn。未验证时不修改正式规则。不要把 .cn、GEOIP,CN 或整个国内网段提前。
 - 黑白名单先复现两轮。只在维护模板的放行区写精确主机和原策略组。182.254.116.116/32 为秋风拒绝与国内 /24 的已知重叠，不直接放行整段。观察 gvideo.qpic.cn、淘宝小程序、京东图片、微信、推送和支付页。原微信 DNS 例外保留，119.29.29.98/31 仍拒绝。禁用同源模块。
 - 静态匹配覆盖域名和已知目的 IP。未模拟 UA、端口、URL 正则、GeoIP/ASN、解析器与内置隧道。Google 登录和 AI 跨地区异常先临时同节点复测。检查 Code Assist 状态和 Gemini、Muse、Antigravity 登录、文件、长对话。单独切流媒体组，对照页面、播放接口与视频分片。国内下载和字节共享主机按日志逐项处理。
+
+## v2.4 手机分流与重复连接
+
+- 根目录 preview.conf 对应无 --trial 参数时的 audit/v24-test.conf。使用模板中的四条试验项，顺序在 BlockHttpDNS 之后、公共广告表之前。它与 audit/restore.conf 仅相差这四行。正式订阅不自动启用试验。确认后再按单个主机决定去留。对照单个主机仍可用 --trial，传入时不生成组合试验。
+- ac.dun.163yun.com 和 miniapp.bilibili.com 仅在测试副本放行，检查验证、登录和小程序启动。这可能恢复部分统计上报。log-hl.snssdk.com 和 lf-leads-fe-scm.bytecdn.com 仅在测试副本转入广告组，检查抖音电商页及表单资源。不得整段放行 snssdk.com、bytecdn.com 或 d.meituan.net。检查美团首页图片、地图、下单页及 B 站播放。
+- [腾讯云备用线路说明](https://cloud.tencent.com/developer/article/2451606) 记录了 119.28.28.98。单地址规则采用 /32 和 no-resolve，覆盖发往该地址的所有端口。119.28.28.96 仅观察。cn.pool.ntp.org 单主机走国内，其余时间同步地址和 UDP 123 不作统一处理。
+- 只在设备外本地运行 python3 scripts/repeat_report.py 旧.db 新.db，输入完整关闭的导出副本，不读取实时 WAL。只统计固定公开目标，同主机、端口及结果的相邻记录按同秒及 1–5 秒分别计数，美团按各具体子域计算后汇总。时间跨度按首尾记录计算。并发和重试无法仅凭时间戳区分。操作路径、时长、网络和广告策略一致时至少复测两次。不要提交数据库和原始输出。
+- audit/v24-drop-comparison.conf 是额外实验工件。与 v24-test.conf 相比，仅 cm.bilibili.com 和 data-sdk-uuid-log.d.meituan.net 使用 REJECT-DROP，会绕过这两个主机的广告组开关。仅用于广告组保持 REJECT 时的对照。可能增加超时或重传，不能依据拒绝数量直接认定省电。常规测试继续使用 v24-test.conf。
+- 新增用例保护 Gemini、Meta、TikTok、国内业务、邮件及广告。版本切换先检查 aweme.snssdk.com 的精确规则和 Mail.list 引用，再重新连接看新日志。若有问题恢复上次固定配置，合并前清理临时分发文件。
 
 ## v2.3 手机分流验收
 

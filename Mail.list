@@ -1,9 +1,9 @@
 # NAME: Mail
 # AUTHOR: fishingfish (based on work by LingJingMaster)
-# DESC: Mail transport endpoints for IMAP, POP3, and SMTP
-# DOMAIN: 14
+# DESC: Mail transport endpoints for IMAP, POP3, SMTP and ActiveSync
+# DOMAIN: 16
 # DOMAIN-SUFFIX: 1
-# TOTAL: 15
+# TOTAL: 17
 
 # Apple iCloud Mail (China endpoints follow Apple.list)
 DOMAIN-SUFFIX,mail.me.com
@@ -14,6 +14,8 @@ DOMAIN,pop.gmail.com
 DOMAIN,smtp.gmail.com
 
 # Microsoft Outlook / Microsoft 365
+DOMAIN,m.hotmail.com
+DOMAIN,eas.outlook.com
 DOMAIN,imap-mail.outlook.com
 DOMAIN,outlook.office365.com
 DOMAIN,smtp-mail.outlook.com

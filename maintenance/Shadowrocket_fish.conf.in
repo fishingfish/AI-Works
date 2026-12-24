@@ -1,6 +1,6 @@
 # Shadowrocket 配置（可分享版）
 # 使用方法：导入后在首页添加自己的节点或订阅，规则自动生效
-# v2.0.0-rc.5 | 2026-12-24 | 方案 v2.3
+# v2.0.0-rc.6 | 2026-12-24 | 方案 v2.4
 
 [General]
 update-url = https://raw.githubusercontent.com/fishingfish/AI-Works/refs/heads/main/Shadowrocket_fish.conf
@@ -92,7 +92,14 @@ DOMAIN-SUFFIX,deepseeksvc.com,🔒 国内服务
 
 RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/0b6897dc17e0c513d25449c935a9694818e32f0c/rule/Shadowrocket/BlockHttpDNS/BlockHttpDNS.list,🧱 DNS 防泄露
 
-# 已复现误拦的精确放行区，指定原业务组。不要整站放行。
+# 腾讯 HTTPDNS 备用地址，限单个 IP，不主动触发解析
+IP-CIDR,119.28.28.98/32,🧱 DNS 防泄露,no-resolve
+
+# 仅供 v2.4 对照，优先于广告列表。未验证前不进正式配置。
+# DOMAIN,ac.dun.163yun.com,🔒 国内服务
+# DOMAIN,miniapp.bilibili.com,🔒 国内服务
+# DOMAIN,log-hl.snssdk.com,🛑 广告拦截
+# DOMAIN,lf-leads-fe-scm.bytecdn.com,🛑 广告拦截
 # 个人精准拒绝区，仅在实机确认后启用
 # DOMAIN,dm.wo.com.cn,🛑 广告拦截
 # 仅供 --trial 对照，默认不拦截未验证图片资源
@@ -112,6 +119,11 @@ RULE-SET,https://raw.githubusercontent.com/fishingfish/AI-Works/refs/heads/main/
 RULE-SET,https://raw.githubusercontent.com/fishingfish/AI-Works/refs/heads/main/ApplePush.list,🍎 苹果推送
 
 # 已知国内入口和资源，位于广告和自定义之后，不接管共享 CDN 整域
+DOMAIN,aweme.snssdk.com,🔒 国内服务
+DOMAIN,ecomuser.snssdk.com,🔒 国内服务
+DOMAIN,render.ecombdpage.com,🔒 国内服务
+DOMAIN,p26-item.ecombdimg.com,🔒 国内服务
+DOMAIN,cn.pool.ntp.org,🔒 国内服务
 DOMAIN,img.dittocdn.com,🔒 国内服务
 DOMAIN,static.dittocdn.com,🔒 国内服务
 DOMAIN,xhslink.com,🔒 国内服务

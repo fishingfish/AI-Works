@@ -195,7 +195,7 @@ def run(args):
     validate_sources(src)
     out = args.output
     out.mkdir(parents=True, exist_ok=True)
-    for name in ('signals.json','changes.json','candidate.json','restore.conf','manifest.json','state.json','preview.conf','report.md'):
+    for name in ('v24-test.conf','v24-drop-comparison.conf','signals.json','changes.json','candidate.json','restore.conf','manifest.json','state.json','preview.conf','report.md'):
         (out/name).unlink(missing_ok=True)
     check()
     now = dt.datetime.now(dt.timezone.utc).date()
@@ -244,6 +244,10 @@ def run(args):
                 preview = preview.replace(record['url'], record['fixed'])
             if not args.trial:
                 require(preview == (out/'restore.conf').read_text(), 'preview drift')
+                from mobile_trials import profile, drop_comparison
+                test = profile(cache, files, preview)
+                (out/'v24-test.conf').write_text(test)
+                (out/'v24-drop-comparison.conf').write_text(drop_comparison(test))
             (out/'preview.conf').write_text(preview)
         print('\n'.join(report))
 
