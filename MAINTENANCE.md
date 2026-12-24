@@ -4,7 +4,7 @@
 
 只编辑 maintenance/Shadowrocket_fish.conf.in。保留模板中的说明、试验项和空自定义占位。运行 python3 scripts/render.py 重新生成 Shadowrocket_fish.conf，随模板一起提交；python3 scripts/render.py --check 可查漂移。空 Custom.list 不生成分组及下载引用，有有效规则时重新生成即可恢复。只在通配项也指向系统 DNS 时省略重复反向记录。保留 DoH 地址中的 #proxy。
 
-分支根目录 preview.conf 是本轮 iOS 测试的静态快照，使用本轮已验证提交的自有列表，无正式更新地址。以后测试新版本应取对应 CI 工件，不能把旧预览当最新版本。合并前移除分支预览文件与 README 临时链接。
+正式分支只提供 Shadowrocket_fish.conf 订阅。以后测试新版本应取对应 CI 工件，不能把旧预览当最新版本。合并前移除分支预览文件与 README 临时链接。
 
 ## 验证与预览
 
@@ -25,7 +25,7 @@ Actions 的 Validate and prepare preview 也会生成 verified-config 工件。�
 
 ## v2.4 手机分流与重复连接
 
-- 根目录 preview.conf 对应无 --trial 参数时的 audit/v24-test.conf。使用模板中的四条试验项，顺序在 BlockHttpDNS 之后、公共广告表之前。它与 audit/restore.conf 仅相差这四行。正式订阅不自动启用试验。确认后再按单个主机决定去留。对照单个主机仍可用 --trial，传入时不生成组合试验。
+- rc.7 测试快照对应无 --trial 参数时的 audit/v24-test.conf。使用模板中的四条试验项，顺序在 BlockHttpDNS 之后、公共广告表之前。它与 audit/restore.conf 仅相差这四行。正式订阅不自动启用试验。确认后再按单个主机决定去留。对照单个主机仍可用 --trial，传入时不生成组合试验。
 - ac.dun.163yun.com 和 miniapp.bilibili.com 仅在测试副本放行，检查验证、登录和小程序启动。这可能恢复部分统计上报。log-hl.snssdk.com 和 lf-leads-fe-scm.bytecdn.com 仅在测试副本转入广告组，检查抖音电商页及表单资源。不得整段放行 snssdk.com、bytecdn.com 或 d.meituan.net。检查美团首页图片、地图、下单页及 B 站播放。
 - [腾讯云备用线路说明](https://cloud.tencent.com/developer/article/2451606) 记录了 119.28.28.98。单地址规则采用 /32 和 no-resolve，覆盖发往该地址的所有端口。119.28.28.96 仅观察。cn.pool.ntp.org 单主机走国内，其余时间同步地址和 UDP 123 不作统一处理。
 - 只在设备外本地运行 python3 scripts/repeat_report.py 旧.db 新.db，输入完整关闭的导出副本，不读取实时 WAL。只统计固定公开目标，同主机、端口及结果的相邻记录按同秒及 1–5 秒分别计数，美团按各具体子域计算后汇总。时间跨度按首尾记录计算。并发和重试无法仅凭时间戳区分。操作路径、时长、网络和广告策略一致时至少复测两次。不要提交数据库和原始输出。

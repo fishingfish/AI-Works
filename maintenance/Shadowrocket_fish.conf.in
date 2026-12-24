@@ -1,6 +1,6 @@
 # Shadowrocket 配置（可分享版）
 # 使用方法：导入后在首页添加自己的节点或订阅，规则自动生效
-# v2.0.0-rc.7 | 2026-12-24 | 方案 v2.4
+# v2.0.0 | 2026-12-24 | 方案 v2.4
 
 [General]
 update-url = https://raw.githubusercontent.com/fishingfish/AI-Works/refs/heads/main/Shadowrocket_fish.conf
