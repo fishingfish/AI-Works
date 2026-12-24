@@ -1,0 +1,79 @@
+name: Weekly source audit
+on:
+  schedule:
+    - cron: '17 1 * * 1'
+  workflow_dispatch:
+    inputs:
+      propose:
+        description: Allow a validated rule update draft PR
+        type: boolean
+        default: false
+concurrency:
+  group: source-review
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.repository == 'fishingfish/AI-Works' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      pin: ${{ steps.check.outputs.pin }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Restore previous audit metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh run list --workflow check-upstreams.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty') || true
+          if [ -n "$id" ]; then
+            gh run download "$id" -n source-audit -D previous || echo '::warning::No prior audit artifact'
+          fi
+      - id: check
+        run: |
+          python3 scripts/check_upstreams.py --monitor --integration --commit "$GITHUB_SHA" --previous previous/state.json
+          cat audit/report.md >> "$GITHUB_STEP_SUMMARY"
+          if test -f audit/candidate.json; then
+            echo "pin=$(jq -r .pin audit/candidate.json)" >> "$GITHUB_OUTPUT"
+          fi
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: source-audit
+          path: audit/
+          retention-days: 35
+  propose:
+    needs: audit
+    if: >-
+      needs.audit.outputs.pin != '' &&
+      (github.event_name == 'schedule' || inputs.propose)
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Revalidate trusted inputs
+        env:
+          EXPECTED: ${{ needs.audit.outputs.pin }}
+        run: |
+          python3 scripts/check_upstreams.py --monitor --stage --commit "$GITHUB_SHA"
+          test "$(jq -r .pin audit/candidate.json)" = "$EXPECTED"
+          python3 scripts/render.py --check
+          python3 scripts/check.py
+          python3 -m unittest discover -s tests -v
+      - name: Propose only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          python3 scripts/propose.py

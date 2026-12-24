@@ -1,0 +1,232 @@
+{
+  "owner": "fishingfish/AI-Works",
+  "base": "7debebc2862d4374ee639624b20fd4ef031f1e9c",
+  "original": "LingJingMaster/Shadowrocket-Rules",
+  "original_review_base": "1e70710a4cc4dfcc8ffeb8acfbbfc8c07340d800",
+  "lite": "blackmatrix7/ios_rule_script",
+  "awa": "TG-Twilight/AWAvenue-Ads-Rule",
+  "pin": "b70d71b65b83e0c152641bb6bb4dcf5375e286b7",
+  "filter": "Filters/AWAvenue-Ads-Rule-Surge-RULE-SET-Only.Ads.list",
+  "paths": [
+    "rule/Shadowrocket/BlockHttpDNS/BlockHttpDNS.list",
+    "Custom.list",
+    "rule/Shadowrocket/AdvertisingLite/AdvertisingLite.list",
+    "rule/Shadowrocket/AdvertisingLite/AdvertisingLite_Domain.list",
+    "Mail.list",
+    "Google.list",
+    "AI.list",
+    "rule/Shadowrocket/YouTube/YouTube.list",
+    "rule/Shadowrocket/BiliBili/BiliBili.list",
+    "rule/Shadowrocket/Lan/Lan.list",
+    "rule/Shadowrocket/Telegram/Telegram.list",
+    "Netflix.list",
+    "rule/Shadowrocket/Disney/Disney.list",
+    "rule/Shadowrocket/HBO/HBO.list",
+    "rule/Shadowrocket/Hulu/Hulu.list",
+    "rule/Shadowrocket/PrimeVideo/PrimeVideo.list",
+    "rule/Shadowrocket/Peacock/Peacock.list",
+    "rule/Shadowrocket/Abema/Abema.list",
+    "rule/Shadowrocket/DAZN/DAZN.list",
+    "rule/Shadowrocket/Bahamut/Bahamut.list",
+    "rule/Shadowrocket/Twitch/Twitch.list",
+    "rule/Shadowrocket/Spotify/Spotify.list",
+    "rule/Shadowrocket/TIDAL/TIDAL.list",
+    "rule/Shadowrocket/Deezer/Deezer.list",
+    "rule/Shadowrocket/SoundCloud/SoundCloud.list",
+    "rule/Shadowrocket/Twitter/Twitter.list",
+    "Facebook.list",
+    "rule/Shadowrocket/Instagram/Instagram.list",
+    "rule/Shadowrocket/Threads/Threads.list",
+    "rule/Shadowrocket/Whatsapp/Whatsapp.list",
+    "rule/Shadowrocket/Line/Line.list",
+    "rule/Shadowrocket/Discord/Discord.list",
+    "rule/Shadowrocket/Reddit/Reddit.list",
+    "rule/Shadowrocket/Pinterest/Pinterest.list",
+    "rule/Shadowrocket/Tumblr/Tumblr.list",
+    "rule/Shadowrocket/LinkedIn/LinkedIn.list",
+    "rule/Shadowrocket/Snap/Snap.list",
+    "rule/Shadowrocket/Clubhouse/Clubhouse.list",
+    "rule/Shadowrocket/TikTok/TikTok.list",
+    "rule/Shadowrocket/GitHub/GitHub.list",
+    "rule/Shadowrocket/GitLab/GitLab.list",
+    "rule/Shadowrocket/Microsoft/Microsoft.list",
+    "ApplePush.list",
+    "Apple.list",
+    "rule/Shadowrocket/Apple/Apple_Domain.list",
+    "rule/Shadowrocket/China/China.list",
+    "rule/Shadowrocket/China/China_Domain.list",
+    "rule/Shadowrocket/Global/Global.list",
+    "rule/Shadowrocket/Global/Global_Domain.list"
+  ],
+  "baseline_lite": "0b6897dc17e0c513d25449c935a9694818e32f0c",
+  "baseline": {
+    "AWAvenue-Ads-Rule-Surge-RULE-SET-Only.Ads.list": {
+      "sha256": "714b173245738e0451b956654bea7d95e1d06c90bcc58c8233de3e19f94603b0",
+      "lines": 670
+    },
+    "Abema.list": {
+      "sha256": "e10b18c45ed518538a0efb9a003efa1c9fda2a7125a87ac3684f2cd6f5857789",
+      "lines": 20
+    },
+    "AdvertisingLite.list": {
+      "sha256": "43a1fa95f398684cdc2f40a7307e3ed81dc93c870905fa79386a4271b72c4b0a",
+      "lines": 376
+    },
+    "AdvertisingLite_Domain.list": {
+      "sha256": "e43ab7970cfa5bde9b222a18c0f5673dcced42e1bfada25f04254a514231ec34",
+      "lines": 37692
+    },
+    "Apple_Domain.list": {
+      "sha256": "f1074adb086fd44a95db76e9dcc96fc1133f0ec4c29b15d6f2346686deb25d00",
+      "lines": 1559
+    },
+    "Bahamut.list": {
+      "sha256": "5c6618ac00734921dae209bb812c1b61cc88523e158b856548153d1d3d8df2fd",
+      "lines": 8
+    },
+    "BiliBili.list": {
+      "sha256": "9b22a7bdf97792346bf480771841b6cd1097ec7ad034b34528c14f3798107854",
+      "lines": 127
+    },
+    "BlockHttpDNS.list": {
+      "sha256": "2d44341f27493c165df1e2ea695e5e566d44e361dd84eee40145984cad3da6b4",
+      "lines": 63
+    },
+    "China.list": {
+      "sha256": "65477cd1e2917a8ca09ba08132e9d9131c54c0d9e1cfcba0be2eaa8ea1a04b75",
+      "lines": 63
+    },
+    "China_Domain.list": {
+      "sha256": "d35eec789ae09a6d2b6dd48ed2c52d6d811f433b1e73a92b2f9246b778fa7923",
+      "lines": 3689
+    },
+    "Clubhouse.list": {
+      "sha256": "3158d557bfd3b7c55d4fc774b0d3988ffb3cf0aa24bc3f19b1df0df5635f7ac8",
+      "lines": 5
+    },
+    "DAZN.list": {
+      "sha256": "7fe67b77f6517039572519c78c8847dc3a53ccd2aaa8b577bdc98a20c6bd0a04",
+      "lines": 19
+    },
+    "Deezer.list": {
+      "sha256": "6cd1078d8bdeb6f256de239e52dd630ebf5d568300e57afb054db96ab9357709",
+      "lines": 3
+    },
+    "Discord.list": {
+      "sha256": "3d18c8fe716de06891ba3d6c34dba254cb65138a10f79e1a1a0628b5237ecb2c",
+      "lines": 29
+    },
+    "Disney.list": {
+      "sha256": "65ededc7b608e440f3d918f6e95b19ca52460c8fe368dbd9e840b4bc8669f753",
+      "lines": 173
+    },
+    "GitHub.list": {
+      "sha256": "ced8ab0ecda5775d04ec8ee6a57b282181108565331a6a1d85e9a26fee25d79b",
+      "lines": 31
+    },
+    "GitLab.list": {
+      "sha256": "0c41418dd3d49d6313c5516b1d828a39aa13e1c08b9750698b5e4ec5d7ba5f8c",
+      "lines": 6
+    },
+    "Global.list": {
+      "sha256": "cfbb192f30ba544b76206fd6046f98623242a9500d0d42ac152ec31a2975b5de",
+      "lines": 201
+    },
+    "Global_Domain.list": {
+      "sha256": "63675c462355bdc3d791cb1ec46615e0de0b699e97336113b923d78aefebf86e",
+      "lines": 35122
+    },
+    "HBO.list": {
+      "sha256": "f89c50e9a1f433dc1acb8a75aa2cab27d4e2fd82f4fed6ba2820ce9b923680e2",
+      "lines": 49
+    },
+    "Hulu.list": {
+      "sha256": "8490ca12309a2fa967ce29178cd6eae19a226b44ddf0b4f3611c8f1377111a13",
+      "lines": 58
+    },
+    "Instagram.list": {
+      "sha256": "65f28f9253b0dbb2a81485c788537896a0817766685e7bd91b2f90ec7aa19548",
+      "lines": 4
+    },
+    "Lan.list": {
+      "sha256": "79c3b96f8064bf1b53678fb0dc7d9e92d74c729869fe8dc494afa2e9b12e2856",
+      "lines": 142
+    },
+    "Line.list": {
+      "sha256": "d13bdaa601bdf37d20dfaf04c2561a06eb9067a81fcd407183730272a0264c92",
+      "lines": 24
+    },
+    "LinkedIn.list": {
+      "sha256": "660570f6613cc81ad4c590b18550a5235b1e7636ecc3ef3f90b8edf600f30134",
+      "lines": 12
+    },
+    "Microsoft.list": {
+      "sha256": "22df1a1017ad5d41755bf020ca8eb9afeedc7bdc2c649ed2074b255227a7ed8e",
+      "lines": 671
+    },
+    "Peacock.list": {
+      "sha256": "9a76bed21587550edaa62b4b745c996fb4b901aa9bd12c4b9de01c6a3c16f61b",
+      "lines": 2
+    },
+    "Pinterest.list": {
+      "sha256": "fec5616657771b81c750c5be622ae206a4ce2cc8e16c8a5debd53826ea575df3",
+      "lines": 23
+    },
+    "PrimeVideo.list": {
+      "sha256": "4f957e0888cc89f61b3f04402282f50a5cf11d4bde7240d2b330bc9e1ba6ca46",
+      "lines": 18
+    },
+    "Reddit.list": {
+      "sha256": "8437bd0bbf3214170f6601f3a9b34d45a7684c9e9f8d7554b608142be8a2e80b",
+      "lines": 8
+    },
+    "Snap.list": {
+      "sha256": "67e1a466e52a4fca448559566363bd4c221f612ce167642a149f4a070485aaff",
+      "lines": 6
+    },
+    "SoundCloud.list": {
+      "sha256": "1d78e9172bedd85142e991fea313406c9542abc7e626db4790978937689b60df",
+      "lines": 4
+    },
+    "Spotify.list": {
+      "sha256": "577afc9442a38c578e0aa8769b192d2f935e808114c60cbd5afd2294c79b74d0",
+      "lines": 30
+    },
+    "TIDAL.list": {
+      "sha256": "6c5e364f6f024860f18bf6d3e7796529809f3eea226bbace26db7e56c9caa2c9",
+      "lines": 6
+    },
+    "Telegram.list": {
+      "sha256": "09f093cce5b3e2994147a2640e03040aac75e1db7bf2103fd1c9a2509b0176ab",
+      "lines": 40
+    },
+    "Threads.list": {
+      "sha256": "e9b86a51952a33ee50ad3b31dc98bcb09699bbeb4d21371762b1124cb0091e86",
+      "lines": 1
+    },
+    "TikTok.list": {
+      "sha256": "94262918311e66c8a3bcf5a65173ff0c4e1ceaa29e24644acafadc127121a295",
+      "lines": 35
+    },
+    "Tumblr.list": {
+      "sha256": "5a7c922263c12cc73599b655d9a99f339698f35e1c1d9c40bb6141a288c33d90",
+      "lines": 3
+    },
+    "Twitch.list": {
+      "sha256": "c4a4e09eaf1b83110d2839b160fffa54d0c9ad17692bb43ae8650ff83181234d",
+      "lines": 21
+    },
+    "Twitter.list": {
+      "sha256": "64c836f2431ca0d4728cc545bb74280ee50c886e346040012e6cdd2f3eee3f97",
+      "lines": 33
+    },
+    "Whatsapp.list": {
+      "sha256": "644fd145b484079ff65f681deb17a6dbf1aff620afea56b1a3c24d29d9f9db4f",
+      "lines": 17
+    },
+    "YouTube.list": {
+      "sha256": "f764cd91a779982225b3553ece8033c86a6545f4990f5fefd356805de962aee9",
+      "lines": 190
+    }
+  }
+}

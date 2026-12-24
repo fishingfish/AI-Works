@@ -1,5 +1,5 @@
 # NAME: Custom
-# DESC: 个人自定义规则（策略：🧩 自定义规则）。尽量把自己的改动写在这里，减少与上游同步的冲突。
+# DESC: 个人自定义规则（策略：🧩 自定义规则）。位于广告拦截之后。误拦例外应写在主配置的精确放行区。
 # 示例：
 # DOMAIN-SUFFIX,example.com
 # DOMAIN-KEYWORD,example

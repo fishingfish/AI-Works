@@ -1,0 +1,34 @@
+name: Validate and prepare preview
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, 'update/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - run: |
+          python3 scripts/render.py --check
+          python3 scripts/check.py
+          python3 scripts/check_upstreams.py --integration --commit "$(git rev-parse HEAD)"
+          python3 scripts/rollout.py
+          cat audit/report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Exercise weekly comparison without write access
+        if: github.event_name == 'push' && github.ref == 'refs/heads/update/config-v2-1'
+        run: |
+          python3 scripts/check_upstreams.py --monitor --commit "$GITHUB_SHA" --output audit/comparison
+          cat audit/comparison/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: verified-config
+          path: audit/
+          retention-days: 30

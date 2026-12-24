@@ -1,11 +1,9 @@
 # NAME: ApplePush
 # AUTHOR: fishingfish (based on work by LingJingMaster)
-# UPDATED: 2026-05-02
-# DOMAIN-SUFFIX: 4
-# TOTAL: 4
-
-# > Apple Push Notification service
+# UPDATED: 2026-12-17
+# DOMAIN: 2
+# DOMAIN-SUFFIX: 1
+# TOTAL: 3
 DOMAIN-SUFFIX,push.apple.com
-DOMAIN-SUFFIX,gateway.push.apple.com
-DOMAIN-SUFFIX,api.push.apple.com
-DOMAIN-SUFFIX,sandbox.push.apple.com
+DOMAIN,courier-push-apple.com.akadns.net
+DOMAIN,push-apple.com.akadns.net
