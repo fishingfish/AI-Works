@@ -116,7 +116,12 @@
       "crashlyticsreports-pa.googleapis.com",
       "app-analytics-services.com",
       "maps.googleapis.com",
-      "other-robinfrontend-pa.googleapis.com"
+      "other-robinfrontend-pa.googleapis.com",
+      "github.com",
+      "raw.githubusercontent.com",
+      "api.github.com",
+      "gitlab.com",
+      "github.io"
     ],
     "📧 邮件服务": [
       "imap.gmail.com",
@@ -266,7 +271,8 @@
       "ec5-core-hl.ecombdapi.com",
       "p3.douyinpic.com",
       "rec.xiaohongshu.com",
-      "sns-note-i1.xhscdn.com"
+      "sns-note-i1.xhscdn.com",
+      "gitee.com"
     ],
     "🍎 苹果推送": [
       "api.push.apple.com",
@@ -298,11 +304,6 @@
       "mask-t.apple-dns.net",
       "mask.apple-dns.net",
       "gateway.icloud.com"
-    ],
-    "🐱 代码托管": [
-      "github.com",
-      "raw.githubusercontent.com",
-      "api.github.com"
     ],
     "💬 社交平台": [
       "t.me",
@@ -338,7 +339,9 @@
     ],
     "🌍 非中国": [
       "sg.pool.ntp.org",
-      "hk.pool.ntp.org"
+      "hk.pool.ntp.org",
+      "bitbucket.org",
+      "jira.atlassian.com"
     ]
   },
   "guard": [

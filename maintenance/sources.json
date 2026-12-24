@@ -49,7 +49,6 @@
     "rule/Shadowrocket/TikTok/TikTok.list",
     "rule/Shadowrocket/GitHub/GitHub.list",
     "rule/Shadowrocket/GitLab/GitLab.list",
-    "rule/Shadowrocket/Atlassian/Atlassian.list",
     "rule/Shadowrocket/Microsoft/Microsoft.list",
     "ApplePush.list",
     "Apple.list",
@@ -80,10 +79,6 @@
     "Apple_Domain.list": {
       "sha256": "f1074adb086fd44a95db76e9dcc96fc1133f0ec4c29b15d6f2346686deb25d00",
       "lines": 1559
-    },
-    "Atlassian.list": {
-      "sha256": "243613384193edb80bcc0ee4106fc2b110c23b7c32f46258947be453f483ab9f",
-      "lines": 5
     },
     "Bahamut.list": {
       "sha256": "5c6618ac00734921dae209bb812c1b61cc88523e158b856548153d1d3d8df2fd",

@@ -1,6 +1,6 @@
 # Shadowrocket 配置（可分享版）
 # 使用方法：导入后在首页添加自己的节点或订阅，规则自动生效
-# v2.0.0-rc.6 | 2026-12-24 | 方案 v2.4
+# v2.0.0-rc.7 | 2026-12-24 | 方案 v2.4
 
 [General]
 update-url = https://raw.githubusercontent.com/fishingfish/AI-Works/refs/heads/main/Shadowrocket_fish.conf
@@ -64,8 +64,6 @@ block-quic = all-proxy
 🍏 苹果服务 = select,DIRECT,🚀 节点选择,PROXY,REJECT
 
 🍎 苹果推送 = select,DIRECT,🚀 节点选择,PROXY,REJECT,policy-select-name=DIRECT
-
-🐱 代码托管 = select,🚀 节点选择,PROXY,DIRECT,REJECT
 
 🏠 私有网络 = select,DIRECT,🚀 节点选择,REJECT
 
@@ -223,9 +221,8 @@ RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/0b6897dc
 RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/0b6897dc17e0c513d25449c935a9694818e32f0c/rule/Shadowrocket/Clubhouse/Clubhouse.list,💬 社交平台
 RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/0b6897dc17e0c513d25449c935a9694818e32f0c/rule/Shadowrocket/TikTok/TikTok.list,💬 社交平台
 
-RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/0b6897dc17e0c513d25449c935a9694818e32f0c/rule/Shadowrocket/GitHub/GitHub.list,🐱 代码托管
-RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/0b6897dc17e0c513d25449c935a9694818e32f0c/rule/Shadowrocket/GitLab/GitLab.list,🐱 代码托管
-RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/0b6897dc17e0c513d25449c935a9694818e32f0c/rule/Shadowrocket/Atlassian/Atlassian.list,🐱 代码托管
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/0b6897dc17e0c513d25449c935a9694818e32f0c/rule/Shadowrocket/GitHub/GitHub.list,🚀 节点选择
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/0b6897dc17e0c513d25449c935a9694818e32f0c/rule/Shadowrocket/GitLab/GitLab.list,🚀 节点选择
 
 RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/0b6897dc17e0c513d25449c935a9694818e32f0c/rule/Shadowrocket/Microsoft/Microsoft.list,Ⓜ️ 微软服务
 

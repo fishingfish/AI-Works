@@ -3,7 +3,7 @@
 个人 Shadowrocket 配置源自 LingJingMaster/Shadowrocket-Rules。以 MAINTENANCE.md 的维护流程为准。
 
 - 收到同步请求先审查上游差异和周检报告。在 update/* 分支选择性移植，不整库合并。原仓库文件为 Shadowrocket.conf，本仓库保持 Shadowrocket_fish.conf 与正式 main 更新地址。汇报采纳和拒绝项，未经确认不合并、不发布、不改 main。
-- 保持 22 个常用组，Custom 非空时启用第 23 组。Google.list 直接跟随节点选择（默认新加坡）。AI 默认美国，家宽含住宅、星链，游戏单列。美国普通节点只收明确 1 倍。保留原首选名、国内 DoH 和高倍率隔离。
+- 保持 21 个常用组，Custom 非空时启用第 22 组。GitHub、GitLab 和 Google.list 直接跟随节点选择（默认新加坡）。AI 默认美国，家宽含住宅、星链，游戏单列。美国普通节点只收明确 1 倍。保留原首选名、国内 DoH 和高倍率隔离。
 - AI 和 YouTube 专用接口先于通用 Google 规则。翻译走流媒体，Telegram 归社交。不要恢复独立谷歌、油管、电报、台湾、券商、汇丰或香港银行组和已删除的列表。
 - 保留自有 Custom.list、Netflix.list、Facebook.list、qrcode.png 及原有署名。AdvertisingLite 双表和固定 SHA 的秋风纯广告共用广告组。Custom 在广告之后。禁用 MITM 和 URL 重写。国内测试主机只有在业务验证后才能转为正式例外。
 - 修改配置后运行 python3 scripts/check.py，必须输出 OK。按维护文档运行路由和回退验收。每次改动同步 README 末尾修改记录、CHANGELOG 和相关测试，区分机器检查与实机检查。

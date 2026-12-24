@@ -81,8 +81,8 @@ def validate_sources(src):
     require(set(src['baseline']) == expected, 'missing baseline digests')
     for path in src['paths']:
         require(re.fullmatch(r'(rule/Shadowrocket/[A-Za-z0-9_-]+/)?[A-Za-z0-9_-]+\.list',path), path)
-    require(len(src['paths']) == len({Path(p).name for p in src['paths']}) == 50
-            and len(expected) == 43, 'source paths')
+    require(len(src['paths']) == len({Path(p).name for p in src['paths']}) == 49
+            and len(expected) == 42, 'source paths')
 
 
 def verify_format(name, body):
@@ -145,7 +145,7 @@ def candidate(src, old, new, lite, awa, existing, out, report):
     template = TEMPLATE.read_text()
     for key in ('baseline_lite','pin'):
         template = template.replace(src[key], updated[key])
-    # A single revision covers all 42 files, including comment-only changes.
+    # A single revision covers all 41 files, including comment-only changes.
     for name in updated['baseline']:
         key = 'pin' if name == Path(FILTER).name else 'baseline_lite'
         if updated[key] == src[key]:

@@ -84,7 +84,7 @@ class Integration(unittest.TestCase):
                 audit.TEMPLATE.write_text(check.TEMPLATE.read_text())
                 self.assertTrue(audit.monitor(self.src,self.old,signals,self.out,[],True))
                 self.assertEqual((self.out/'candidate.json').read_bytes(),first)
-                self.assertEqual(audit.CONF.read_text().count('/'+'a'*40+'/'),42)
+                self.assertEqual(audit.CONF.read_text().count('/'+'a'*40+'/'),41)
                 self.assertIn('/'+'b'*40+'/',audit.CONF.read_text())
                 self.assertEqual(json.loads(audit.SOURCES.read_text())['baseline_lite'],'a'*40)
             tags = {r[0] for r in json.loads((self.out/'changes.json').read_text())['added']}

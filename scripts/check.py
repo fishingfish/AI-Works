@@ -47,7 +47,7 @@ def groups(section, cases, inventory=None):
                 prefs[name] = item.split('=', 1)[1]
             else:
                 options[name].append(item)
-    require(len(options) == 22 + int(custom_enabled()) and len(filters) == 7 and '🔍 谷歌服务' not in options, '策略组数量或名称不符')
+    require(len(options) == 21 + int(custom_enabled()) and len(filters) == 7 and '🔍 谷歌服务' not in options, '策略组数量或名称不符')
     for name, refs in options.items():
         require(bool(refs) != (name in filters), '空组或混用过滤条件 ' + name)
         require(set(refs) <= set(options) | BUILTIN, '未知策略 ' + name)
@@ -161,7 +161,7 @@ def check(cache=None, inventory=None, config=None, src=None):
                     require(re.fullmatch(r'(DOMAIN(?:-SUFFIX|-KEYWORD)?,[a-zA-Z0-9_.-]+|IP-CIDR6?,[0-9a-fA-F:./]+,no-resolve)', record), record[:90])
         table.append((name, policy, Matcher(records, parts[0] == 'DOMAIN-SET')))
     require(len(order) == len(expected) and set(order) == set(expected), '规则源不完整')
-    require(byfile['Google.list'] == '🚀 节点选择', 'Google 目标')
+    require(all(byfile[n] == '🚀 节点选择' for n in ('Google.list','GitHub.list','GitLab.list')), '节点选择目标')
     require(all(byfile[n] == AD for n in ('AdvertisingLite.list','AdvertisingLite_Domain.list',Path(src['filter']).name)), '广告策略')
     require([Path(u).name for u in order[:7 + int(custom_enabled())]] == ['BlockHttpDNS.list','AdvertisingLite.list',
             'AdvertisingLite_Domain.list',Path(src['filter']).name, *(['Custom.list'] if custom_enabled() else []), 'Mail.list','ApplePush.list','Google.list'], '前置顺序')
