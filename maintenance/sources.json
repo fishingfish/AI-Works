@@ -5,7 +5,7 @@
   "original_review_base": "1e70710a4cc4dfcc8ffeb8acfbbfc8c07340d800",
   "lite": "blackmatrix7/ios_rule_script",
   "awa": "TG-Twilight/AWAvenue-Ads-Rule",
-  "pin": "b70d71b65b83e0c152641bb6bb4dcf5375e286b7",
+  "pin": "affa8a51bdbddd5e5a33083bc50e4425461ff851",
   "filter": "Filters/AWAvenue-Ads-Rule-Surge-RULE-SET-Only.Ads.list",
   "paths": [
     "rule/Shadowrocket/BlockHttpDNS/BlockHttpDNS.list",
@@ -61,8 +61,8 @@
   "baseline_lite": "0b6897dc17e0c513d25449c935a9694818e32f0c",
   "baseline": {
     "AWAvenue-Ads-Rule-Surge-RULE-SET-Only.Ads.list": {
-      "sha256": "714b173245738e0451b956654bea7d95e1d06c90bcc58c8233de3e19f94603b0",
-      "lines": 670
+      "sha256": "44c9ca947f1f683c8b1094cbe0362bec789e88f899961487a1a358fc55b9aa9c",
+      "lines": 684
     },
     "Abema.list": {
       "sha256": "e10b18c45ed518538a0efb9a003efa1c9fda2a7125a87ac3684f2cd6f5857789",
